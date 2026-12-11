@@ -11,5 +11,5 @@ window.ZIKEH_AUTH = {
   // رقم واتساب لتفعيل الاشتراك (بدون + وبدون صفر البداية: 963 وبعدين الرقم)
   whatsapp: '963935959558',
   // عنوان الموقع (للروابط يلي بتنبعت بالإيميل: تأكيد الحساب، ونسيت كلمة السر)
-  siteUrl: 'https://ibrahemzikeh-cmyk.github.io/zikehstore/'
+  siteUrl: 'https://zikehstore.pages.dev/'
 };
