@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=785e3fea">
+<link rel="stylesheet" href="styles.css?v=8f53f050">
 </head>
 <body class="auth-page">
 <div class="auth-bg" aria-hidden="true"></div>
@@ -76,6 +76,44 @@
     </section>
 
     <!-- أصوات الزباين -->
+    <!-- إعلانات للزبائن: بتبيّن بأول الموقع وبصفحة الدخول (حتى للي مش مسجّلين) -->
+    <section class="auth-panel adm-panel" aria-labelledby="annTitle">
+      <header class="adm-panel-head row">
+        <div>
+          <h2 id="annTitle">إعلانات للزبائن</h2>
+          <p>تظهر أعلى الموقع وفي صفحة تسجيل الدخول، لكل الزوار حتى غير المسجّلين.</p>
+        </div>
+        <button class="adm-mini" type="button" id="annReload">تحديث</button>
+      </header>
+      <form class="ann-form" id="annForm" novalidate>
+        <label>نص الإعلان
+          <textarea id="annBody" maxlength="600" placeholder="مثلاً: وصلت بطاريات جديدة لأجهزة سامسونج، تواصلوا معنا على واتساب" required></textarea>
+        </label>
+        <div class="ann-row">
+          <label>النوع
+            <select id="annTone">
+              <option value="info">معلومة (أزرق)</option>
+              <option value="offer">عرض (أخضر)</option>
+              <option value="alert">تنبيه (أحمر)</option>
+            </select>
+          </label>
+          <label>ينتهي في <small>(اختياري: يختفي وحده بعد هذا اليوم)</small>
+            <input type="date" id="annEnds">
+          </label>
+          <label>رابط زر <small>(اختياري، مثل رابط واتساب)</small>
+            <input type="url" id="annLink" class="ltr" placeholder="https://wa.me/963935959558">
+          </label>
+          <label>نص الزر <small>(اختياري)</small>
+            <input id="annLabel" maxlength="40" placeholder="تواصل معنا">
+          </label>
+        </div>
+        <p class="auth-msg err" id="annErr" role="alert" hidden></p>
+        <p class="auth-msg ok" id="annOk" role="status" hidden></p>
+        <button class="auth-submit" type="submit" id="annSave"><span>نشر الإعلان</span></button>
+      </form>
+      <div class="ann-list" id="annList"></div>
+    </section>
+
     <section class="auth-panel adm-panel" aria-labelledby="votesTitle">
       <header class="adm-panel-head row">
         <div>
@@ -149,8 +187,8 @@
   </div>
 </main>
 
-<script src="auth-config.js?v=785e3fea"></script>
-<script src="auth.js?v=785e3fea"></script>
+<script src="auth-config.js?v=8f53f050"></script>
+<script src="auth.js?v=8f53f050"></script>
 <script>
 (function () {
   const A = window.ZikehAuth;
@@ -412,6 +450,82 @@
     loadGuard().catch(() => {});
   });
 
+  // ---------------- إعلانات للزبائن ----------------
+  const TONES = { info: 'معلومة', offer: 'عرض', alert: 'تنبيه' };
+  function annMsg(id, text) {
+    ['annErr', 'annOk'].forEach(x => { $(x).hidden = true; });
+    if (text) { $(id).hidden = false; $(id).textContent = text; }
+  }
+  async function loadAnn() {
+    const { data, error } = await sb.from('announcements')
+      .select('id,body,tone,link,link_label,active,ends_at,created_at').order('created_at', { ascending: false }).limit(50);
+    if (error) {
+      const m = String(error.message || '');
+      throw new Error(/announcements|relation|schema cache/i.test(m)
+        ? 'جدول الإعلانات غير موجود بعد: شغّل الملف supabase/announcements.sql في Supabase.' : m);
+    }
+    const box = $('annList');
+    box.innerHTML = '';
+    if (!data.length) { box.innerHTML = '<p class="auth-hint">لا توجد إعلانات بعد.</p>'; return; }
+    const now = Date.now();
+    data.forEach(a => {
+      const ended = a.ends_at && new Date(a.ends_at).getTime() <= now;
+      const el = document.createElement('div');
+      el.className = 'ann-item' + (!a.active || ended ? ' off' : '');
+      const p = document.createElement('p'); p.textContent = a.body; el.appendChild(p);
+      const meta = document.createElement('div'); meta.className = 'ann-meta';
+      const bits = [TONES[a.tone] || a.tone,
+        !a.active ? 'مخفي' : ended ? 'انتهى' : 'ظاهر للزبائن',
+        'أُضيف ' + new Date(a.created_at).toLocaleDateString('ar-SY')];
+      if (a.ends_at) bits.push('ينتهي ' + new Date(a.ends_at).toLocaleDateString('ar-SY'));
+      if (a.link) bits.push('زر: ' + (a.link_label || 'التفاصيل'));
+      bits.forEach(b => { const s = document.createElement('span'); s.textContent = b; meta.appendChild(s); });
+      el.appendChild(meta);
+      const acts = document.createElement('div'); acts.className = 'ann-acts';
+      acts.innerHTML = '<button class="adm-mini" type="button" data-ann-toggle></button><button class="adm-mini" type="button" data-ann-del>حذف</button>';
+      acts.querySelector('[data-ann-toggle]').textContent = a.active ? 'إخفاء' : 'إظهار';
+      acts.querySelector('[data-ann-toggle]').dataset.annToggle = a.id + ':' + (a.active ? '0' : '1');
+      acts.querySelector('[data-ann-del]').dataset.annDel = a.id;
+      el.appendChild(acts);
+      box.appendChild(el);
+    });
+  }
+  $('annReload').addEventListener('click', () => loadAnn().catch(e => annMsg('annErr', A.arError(e))));
+  $('annForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = $('annBody').value.trim();
+    const link = $('annLink').value.trim();
+    if (!body) return annMsg('annErr', 'اكتب نص الإعلان.');
+    if (link && !/^https?:\/\//i.test(link)) return annMsg('annErr', 'الرابط لازم يبدأ بـ https://');
+    const ends = $('annEnds').value;
+    const row = { body, tone: $('annTone').value, link: link || null, link_label: $('annLabel').value.trim() || null,
+      ends_at: ends ? new Date(ends + 'T23:59:59+03:00').toISOString() : null };
+    $('annSave').disabled = true;
+    const { error } = await sb.from('announcements').insert(row);
+    $('annSave').disabled = false;
+    if (error) return annMsg('annErr', A.arError(error));
+    $('annForm').reset();
+    annMsg('annOk', 'تم نشر الإعلان. يظهر للزبائن عند فتح الموقع.');
+    loadAnn().catch(err => annMsg('annErr', A.arError(err)));
+  });
+  $('annList').addEventListener('click', async e => {
+    const t = e.target.closest('[data-ann-toggle],[data-ann-del]');
+    if (!t) return;
+    let call;
+    if (t.dataset.annDel) {
+      if (!confirm('حذف هذا الإعلان نهائياً؟')) return;
+      call = sb.from('announcements').delete().eq('id', t.dataset.annDel);
+    } else {
+      const [id, on] = t.dataset.annToggle.split(':');
+      call = sb.from('announcements').update({ active: on === '1' }).eq('id', id);
+    }
+    t.disabled = true;
+    const { error } = await call;
+    if (error) { t.disabled = false; return annMsg('annErr', A.arError(error)); }
+    annMsg();
+    loadAnn().catch(err => annMsg('annErr', A.arError(err)));
+  });
+
   A.client().then(async client => {
     sb = client;
     const { data: { session } } = await sb.auth.getSession();
@@ -424,6 +538,7 @@
     loadStats().catch(e => { $('statsErr').hidden = false; $('statsErr').textContent = A.arError(e); });
     loadVotes().catch(e => { $('votesErr').hidden = false; $('votesErr').textContent = A.arError(e); });
     loadGuard().catch(e => { $('guardErr').hidden = false; $('guardErr').textContent = A.arError(e); });
+    loadAnn().catch(e => annMsg('annErr', A.arError(e)));
     await loadList();
   }).catch(e => gate(A.arError(e)));
 })();
