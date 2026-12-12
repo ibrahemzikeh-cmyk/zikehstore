@@ -1,14 +1,16 @@
 /* منطق مشترك بين صفحة الزبون وصفحة الإدارة: قراءة البيانات، البحث، وإيجاد التوافقات */
 (function () {
+  // الترجمة (i18n.js). بالصفحات يلي ما فيها ترجمة (الإدارة) بيرجع النص متل ما هو
+  const T = window.T || ((s, ...a) => a.reduce((o, v, i) => String(o).split('{' + i + '}').join(v), s));
   const DRAFT_KEY = 'phonefit-draft-v1';
 
   const TYPES = {
-    protector: { label: 'لصاقة الشاشة', plural: 'لصاقات الشاشة' },
-    case: { label: 'الكفر', plural: 'الكفرات' },
-    screen: { label: 'الشاشة', plural: 'الشاشات' },
-    battery: { label: 'البطارية', plural: 'البطاريات' },
-    frame: { label: 'إطار الشاشة', plural: 'إطارات الشاشة' },
-    glass: { label: 'بلورة الشاشة', plural: 'بلورات الشاشة' }
+    protector: { label: T('لصاقة الشاشة'), plural: T('لصاقات الشاشة') },
+    case: { label: T('الكفر'), plural: T('الكفرات') },
+    screen: { label: T('الشاشة'), plural: T('الشاشات') },
+    battery: { label: T('البطارية'), plural: T('البطاريات') },
+    frame: { label: T('إطار الشاشة'), plural: T('إطارات الشاشة') },
+    glass: { label: T('بلورة الشاشة'), plural: T('بلورات الشاشة') }
   };
 
   // كلمات عربية شائعة يكتبها الزبون ← مقابلها الإنكليزي
@@ -95,15 +97,15 @@
   // أنواع الآيسيات
   // الترتيب هون هو ترتيب العرض بصفحة الجهاز
   const IC_KINDS = {
-    power: 'باور (Power / PMIC)', smallpower: 'باور صغير (Small power)', charging: 'شحن (Charging)',
-    wifi: 'واي فاي وبلوتوث (WiFi/BT)', gps: 'جي بي اس (GPS)', rf: 'شبكة (PA / RF)', audio: 'صوت (Audio)',
-    memory: 'ذاكرة (eMMC / UFS)', cpu: 'معالج (CPU)', backlight: 'إضاءة (Backlight)', display: 'شاشة (Display)',
-    baseband: 'بيسباند (Baseband)', touch: 'تاتش (Touch)', usb: 'USB وحماية', nfc: 'NFC', other: 'آيسيات أخرى (Other)'
+    power: T('باور (Power / PMIC)'), smallpower: T('باور صغير (Small power)'), charging: T('شحن (Charging)'),
+    wifi: T('واي فاي وبلوتوث (WiFi/BT)'), gps: T('جي بي اس (GPS)'), rf: T('شبكة (PA / RF)'), audio: T('صوت (Audio)'),
+    memory: T('ذاكرة (eMMC / UFS)'), cpu: T('معالج (CPU)'), backlight: T('إضاءة (Backlight)'), display: T('شاشة (Display)'),
+    baseband: T('بيسباند (Baseband)'), touch: T('تاتش (Touch)'), usb: T('USB وحماية'), nfc: 'NFC', other: T('آيسيات أخرى (Other)')
   };
   // أنواع الكونكترات (بنفس ترتيب العرض بتبويب «كونكترات»)
   const CONN_KINDS = {
-    socket: 'سوكيت شحن', board: 'بورد شحن', mainflex: 'فلات رئيسي', sim: 'كونكتر سيم',
-    battery: 'كونكتر بطارية', lcdflex: 'فلات شاشة', lcdconn: 'كونكتر شاشة'
+    socket: T('سوكيت شحن'), board: T('بورد شحن'), mainflex: T('فلات رئيسي'), sim: T('كونكتر سيم'),
+    battery: T('كونكتر بطارية'), lcdflex: T('فلات شاشة'), lcdconn: T('كونكتر شاشة')
   };
 
   // كلمات بيكتبها الزبون ← نوع الآيسي
@@ -214,7 +216,7 @@
 
   // أنواع الشرايح بجدول المعالجات والمساطر
   const CHIP_TYPES = {
-    cpu: 'معالج (CPU)', pmic: 'باور (Power / PMIC)', rf: 'شبكة (RF)', wifi: 'واي فاي وبلوتوث', ram: 'رام (RAM)', other: 'شريحة'
+    cpu: T('معالج (CPU)'), pmic: T('باور (Power / PMIC)'), rf: T('شبكة (RF)'), wifi: T('واي فاي وبلوتوث'), ram: T('رام (RAM)'), other: 'شريحة'
   };
 
   function scoreKeys(keys, q) {
@@ -351,19 +353,19 @@
 
   // مصدر التوافق ودرجة الثقة
   const SOURCES = {
-    manual: 'مؤكد يدوياً',
-    customers: 'مؤكد من العملاء',
-    web: 'مؤكد عبر الإنترنت',
-    supplier: 'قائمة مورّد',
-    combo: 'حسب قوائم الكومبو',
-    imported: 'قائمة توافق مستوردة',
-    seed: 'بيانات أولية',
-    computed: 'محسوب من المواصفات'
+    manual: T('مؤكد يدوياً'),
+    customers: T('مؤكد من العملاء'),
+    web: T('مؤكد عبر الإنترنت'),
+    supplier: T('قائمة مورّد'),
+    combo: T('حسب قوائم الكومبو'),
+    imported: T('قائمة توافق مستوردة'),
+    seed: T('بيانات أولية'),
+    computed: T('محسوب من المواصفات')
   };
   const CONFIDENCE = {
-    high: 'مؤكد',
-    medium: 'محتمل',
-    low: 'ضعيف – يحتاج إلى تأكيد'
+    high: T('مؤكد'),
+    medium: T('محتمل'),
+    low: T('ضعيف – يحتاج إلى تأكيد')
   };
   const CONF_RANK = { high: 3, medium: 2, low: 1 };
   const SRC_RANK = { manual: 8, customers: 7, web: 6, supplier: 5, combo: 4, imported: 3, seed: 2, computed: 1 };

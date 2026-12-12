@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* الرابط القديم (github.io) بيحوّل لحالو عالرابط الجديد */if(location.hostname==='ibrahemzikeh-cmyk.github.io')location.replace('https://zikehstore.pages.dev'+location.pathname.replace(/^\/zikehstore/,'')+location.search+location.hash);</script>
+<script src="i18n.js?v=8229068a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تسجيل الدخول — ZIKEH STORE</title>
 <meta name="robots" content="noindex">
@@ -13,11 +14,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Mono&display=swap">
-<link rel="stylesheet" href="styles.css?v=6f8ee49b">
+<link rel="stylesheet" href="styles.css?v=8229068a">
 </head>
 <body class="auth-page">
 <div class="auth-bg" aria-hidden="true"></div>
 
+<div class="lang-float" data-lang-slot></div>
 <main class="auth-shell">
   <!-- جهة الماركة -->
   <section class="auth-brand" aria-label="ZIKEH STORE">
@@ -27,7 +29,7 @@
     <ul class="auth-perks">
       <li>
         <span class="perk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
-        <span><b>أكثر من 9000 جهاز</b> من كل الماركات</span>
+        <span data-i18n-html><b>أكثر من 9000 جهاز</b> من كل الماركات</span>
       </li>
       <li>
         <span class="perk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></span>
@@ -103,7 +105,7 @@
         </span>
       </label>
       <button class="auth-submit" type="submit"><span>إنشاء الحساب</span></button>
-      <p class="auth-hint">بعد تأكيد بريدك الإلكتروني ستحصل على <b>رقم زبون</b> خاص بك في صفحة «حسابي».</p>
+      <p class="auth-hint" data-i18n-html>بعد تأكيد بريدك الإلكتروني ستحصل على <b>رقم زبون</b> خاص بك في صفحة «حسابي».</p>
     </form>
 
     <!-- نسيت كلمة المرور -->
@@ -149,9 +151,9 @@
   </section>
 </main>
 
-<script src="auth-config.js?v=6f8ee49b"></script>
-<script src="auth.js?v=6f8ee49b"></script>
-<script src="announce.js?v=785e3fea"></script>
+<script src="auth-config.js?v=8229068a"></script>
+<script src="auth.js?v=8229068a"></script>
+<script src="announce.js?v=8229068a"></script>
 <script>
 (function () {
   const A = window.ZikehAuth;
@@ -163,10 +165,10 @@
   const safeNext = /^[a-z0-9_-]+\.html$/i.test(next) ? next : 'account.html';
   // عنوان البطاقة حسب الخطوة
   const HEAD = {
-    login: ['مرحباً بعودتك', 'سجّل الدخول لمتابعة استخدام الموقع'],
-    signup: ['أنشئ حسابك المجاني', 'دقيقة واحدة وتكون جاهزاً'],
-    forgot: ['نسيت كلمة المرور؟', 'اكتب بريدك الإلكتروني وسنرسل لك رابطاً لتعيين كلمة مرور جديدة'],
-    reset: ['كلمة مرور جديدة', 'اختر كلمة مرور لا تنساها']
+    login: [T('مرحباً بعودتك'), T('سجّل الدخول لمتابعة استخدام الموقع')],
+    signup: [T('أنشئ حسابك المجاني'), T('دقيقة واحدة وتكون جاهزاً')],
+    forgot: [T('نسيت كلمة المرور؟'), T('اكتب بريدك الإلكتروني وسنرسل لك رابطاً لتعيين كلمة مرور جديدة')],
+    reset: [T('كلمة مرور جديدة'), T('اختر كلمة مرور لا تنساها')]
   };
   // بعد الدخول: على الصفحة يلي كان بدو ياها (ومع الجهاز يلي كان فاتحو)
   function go(target) {
@@ -202,7 +204,7 @@
       const show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
       t.classList.toggle('on', show);
-      t.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+      t.setAttribute('aria-label', show ? T('إخفاء كلمة المرور') : T('إظهار كلمة المرور'));
     }
   });
   if (location.hash === '#signup') setMode('signup');
@@ -226,8 +228,8 @@
   if (hashErr.get('error') || hashErr.get('error_code')) {
     const code = (hashErr.get('error_code') || '') + ' ' + (hashErr.get('error_description') || '');
     msg(false, /expired|invalid/i.test(code)
-      ? 'انتهت صلاحية الرابط الذي فتحته أو استُخدم من قبل. إذا كان لتأكيد الحساب فجرّب تسجيل الدخول، وإذا كان لكلمة المرور فاطلب رابطاً جديداً من «نسيت كلمة المرور».'
-      : 'تعذّر فتح الرابط: ' + (hashErr.get('error_description') || code));
+      ? T('انتهت صلاحية الرابط الذي فتحته أو استُخدم من قبل. إذا كان لتأكيد الحساب فجرّب تسجيل الدخول، وإذا كان لكلمة المرور فاطلب رابطاً جديداً من «نسيت كلمة المرور».')
+      : T('تعذّر فتح الرابط: ') + (hashErr.get('error_description') || code));
     history.replaceState(null, '', 'login.html');
   }
 
@@ -248,8 +250,8 @@
   document.getElementById('loginForm').addEventListener('submit', e => {
     e.preventDefault();
     const email = val('loginEmail'), password = document.getElementById('loginPass').value;
-    if (!emailOk(email)) return msg(false, 'اكتب بريداً إلكترونياً صحيحاً.');
-    if (!password) return msg(false, 'اكتب كلمة المرور.');
+    if (!emailOk(email)) return msg(false, T('اكتب بريداً إلكترونياً صحيحاً.'));
+    if (!password) return msg(false, T('اكتب كلمة المرور.'));
     busy(e.target, async () => {
       const sb = await A.client();
       const { error } = await sb.auth.signInWithPassword({ email, password });
@@ -261,9 +263,9 @@
   document.getElementById('signupForm').addEventListener('submit', e => {
     e.preventDefault();
     const email = val('signupEmail'), p1 = document.getElementById('signupPass').value, p2 = document.getElementById('signupPass2').value;
-    if (!emailOk(email)) return msg(false, 'اكتب بريداً إلكترونياً صحيحاً.');
-    if (p1.length < 6) return msg(false, 'يجب أن تتكون كلمة المرور من 6 أحرف أو أكثر.');
-    if (p1 !== p2) return msg(false, 'كلمتا المرور غير متطابقتين.');
+    if (!emailOk(email)) return msg(false, T('اكتب بريداً إلكترونياً صحيحاً.'));
+    if (p1.length < 6) return msg(false, T('يجب أن تتكون كلمة المرور من 6 أحرف أو أكثر.'));
+    if (p1 !== p2) return msg(false, T('كلمتا المرور غير متطابقتين.'));
     busy(e.target, async () => {
       const sb = await A.client();
       const { data, error } = await sb.auth.signUp({ email, password: p1, options: { emailRedirectTo: A.siteUrl('account.html') } });
@@ -271,35 +273,35 @@
       if (data.session) return location.replace('account.html');
       // Supabase بيرجّع مستخدم بلا هويات إذا الإيميل مسجّل من قبل (حماية من كشف الإيميلات)
       if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
-        return msg(false, 'يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول، أو استخدم «نسيت كلمة المرور».');
+        return msg(false, T('يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول، أو استخدم «نسيت كلمة المرور».'));
       }
       e.target.reset();
-      msg(true, 'تم! أرسلنا رسالة إلى ' + email + '. افتحها واضغط على الرابط لتأكيد حسابك، ثم سجّل الدخول. إن لم تجد الرسالة في البريد الوارد، فافتح القائمة ☰ في تطبيق Gmail واختر «الرسائل غير المرغوب فيها»، فقد تكون هناك.');
+      msg(true, T('تم! أرسلنا رسالة إلى ') + email + T('. افتحها واضغط على الرابط لتأكيد حسابك، ثم سجّل الدخول. إن لم تجد الرسالة في البريد الوارد، فافتح القائمة ☰ في تطبيق Gmail واختر «الرسائل غير المرغوب فيها»، فقد تكون هناك.'));
     });
   });
 
   document.getElementById('forgotForm').addEventListener('submit', e => {
     e.preventDefault();
     const email = val('forgotEmail');
-    if (!emailOk(email)) return msg(false, 'اكتب بريداً إلكترونياً صحيحاً.');
+    if (!emailOk(email)) return msg(false, T('اكتب بريداً إلكترونياً صحيحاً.'));
     busy(e.target, async () => {
       const sb = await A.client();
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: A.siteUrl('login.html') });
       if (error) throw error;
-      msg(true, 'إذا كان هناك حساب بهذا البريد الإلكتروني، فستصلك رسالة فيها رابط لتعيين كلمة مرور جديدة. إن لم تجدها في البريد الوارد، فافتح القائمة ☰ في تطبيق Gmail واختر «الرسائل غير المرغوب فيها»، فقد تكون هناك.');
+      msg(true, T('إذا كان هناك حساب بهذا البريد الإلكتروني، فستصلك رسالة فيها رابط لتعيين كلمة مرور جديدة. إن لم تجدها في البريد الوارد، فافتح القائمة ☰ في تطبيق Gmail واختر «الرسائل غير المرغوب فيها»، فقد تكون هناك.'));
     });
   });
 
   document.getElementById('resetForm').addEventListener('submit', e => {
     e.preventDefault();
     const p1 = document.getElementById('resetPass').value, p2 = document.getElementById('resetPass2').value;
-    if (p1.length < 6) return msg(false, 'يجب أن تتكون كلمة المرور من 6 أحرف أو أكثر.');
-    if (p1 !== p2) return msg(false, 'كلمتا المرور غير متطابقتين.');
+    if (p1.length < 6) return msg(false, T('يجب أن تتكون كلمة المرور من 6 أحرف أو أكثر.'));
+    if (p1 !== p2) return msg(false, T('كلمتا المرور غير متطابقتين.'));
     busy(e.target, async () => {
       const sb = await A.client();
       const { error } = await sb.auth.updateUser({ password: p1 });
       if (error) throw error;
-      msg(true, 'تم حفظ كلمة المرور الجديدة ✓ جارٍ تحويلك إلى حسابك…');
+      msg(true, T('تم حفظ كلمة المرور الجديدة ✓ جارٍ تحويلك إلى حسابك…'));
       history.replaceState(null, '', 'login.html');
       setTimeout(() => location.replace('account.html'), 1200);
     });

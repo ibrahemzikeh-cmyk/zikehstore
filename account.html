@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* الرابط القديم (github.io) بيحوّل لحالو عالرابط الجديد */if(location.hostname==='ibrahemzikeh-cmyk.github.io')location.replace('https://zikehstore.pages.dev'+location.pathname.replace(/^\/zikehstore/,'')+location.search+location.hash);</script>
+<script src="i18n.js?v=8229068a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابي — ZIKEH STORE</title>
 <meta name="robots" content="noindex">
@@ -13,11 +14,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=6f8ee49b">
+<link rel="stylesheet" href="styles.css?v=8229068a">
 </head>
 <body class="auth-page">
 <div class="auth-bg" aria-hidden="true"></div>
 
+<div class="lang-float" data-lang-slot></div>
 <main class="acc-shell">
   <a class="acc-top" href="./" aria-label="ZIKEH STORE — الصفحة الرئيسية">
     <span class="auth-logo-ring sm"><img src="icons/icon-192.png" alt="" width="48" height="48"></span>
@@ -101,14 +103,14 @@
   </section>
 </main>
 
-<script src="auth-config.js?v=6f8ee49b"></script>
-<script src="auth.js?v=6f8ee49b"></script>
+<script src="auth-config.js?v=8229068a"></script>
+<script src="auth.js?v=8229068a"></script>
 <script>
 (function () {
   const A = window.ZikehAuth;
   const $ = id => document.getElementById(id);
   const fail = text => { $('accLoading').hidden = true; $('accHello').textContent = ''; $('accErr').hidden = false; $('accErr').textContent = text; };
-  if (!A.enabled) return fail('لم تُربط الحسابات بالموقع بعد.');
+  if (!A.enabled) return fail(T('لم تُربط الحسابات بالموقع بعد.'));
 
   A.client().then(async sb => {
     const { data: { session } } = await sb.auth.getSession();
@@ -117,7 +119,7 @@
 
     const { data: p, error } = await sb.from('profiles').select('customer_no, email, created_at, sub_expires_at').eq('id', uid).maybeSingle();
     if (error) throw error;
-    if (!p) return fail('لم نعثر على ملف حسابك. تواصل معنا عبر واتساب.');
+    if (!p) return fail(T('لم نعثر على ملف حسابك. تواصل معنا عبر واتساب.'));
 
     $('custNo').textContent = p.customer_no;
     $('accHello').textContent = p.email || session.user.email || '';
@@ -125,13 +127,13 @@
 
     const st = A.subStatus(p.sub_expires_at);
     $('subState').dataset.state = st.key;
-    $('subLabel').textContent = st.key === 'none' ? 'غير مشترك' : st.key === 'expired' ? 'الاشتراك منتهي' : 'الاشتراك سارٍ';
-    $('subDetail').textContent = st.key === 'none' ? 'عندما تريد الاشتراك، راسلنا عبر واتساب مع رقم الزبون.'
-      : st.key === 'expired' ? 'انتهى في ' + A.fmtDate(st.end) + '. جدّد اشتراكك عبر واتساب.'
-      : 'حتى ' + A.fmtDate(st.end) + (st.days <= 7 ? ' · متبقٍّ ' + A.daysText(st.days) : '');
+    $('subLabel').textContent = st.key === 'none' ? T('غير مشترك') : st.key === 'expired' ? T('الاشتراك منتهي') : T('الاشتراك سارٍ');
+    $('subDetail').textContent = st.key === 'none' ? T('عندما تريد الاشتراك، راسلنا عبر واتساب مع رقم الزبون.')
+      : st.key === 'expired' ? T('انتهى في ') + A.fmtDate(st.end) + T('. جدّد اشتراكك عبر واتساب.')
+      : T('حتى ') + A.fmtDate(st.end) + (st.days <= 7 ? T(' · متبقٍّ ') + A.daysText(st.days) : '');
     const renew = st.key === 'active' || st.key === 'soon';
-    $('waLabel').textContent = renew ? 'تجديد الاشتراك عبر واتساب' : 'تفعيل الاشتراك عبر واتساب';
-    const text = 'مرحباً ZIKEH STORE، أريد ' + (renew ? 'تجديد' : 'تفعيل') + ' اشتراكي في موقع التوافقيات.\nرقم الزبون: ' + p.customer_no;
+    $('waLabel').textContent = renew ? T('تجديد الاشتراك عبر واتساب') : T('تفعيل الاشتراك عبر واتساب');
+    const text = 'مرحباً ZIKEH STORE، أريد ' + (renew ? 'تجديد' : 'تفعيل') + ' اشتراكي في موقع التوافقيات.\nرقم الزبون: ' + p.customer_no;   // رسالة إلنا: بتضل عربي
     $('waBtn').href = 'https://wa.me/' + String(A.cfg.whatsapp || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(text);
 
     $('accLoading').hidden = true;
@@ -145,7 +147,7 @@
   $('copyNo').addEventListener('click', e => {
     const no = $('custNo').textContent;
     const label = e.currentTarget.querySelector('span');
-    const done = () => { label.textContent = 'تم النسخ ✓'; setTimeout(() => { label.textContent = 'نسخ'; }, 1600); };
+    const done = () => { label.textContent = T('تم النسخ ✓'); setTimeout(() => { label.textContent = T('نسخ'); }, 1600); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(no).then(done).catch(() => fallback(no, done));
     else fallback(no, done);
   });
@@ -161,15 +163,15 @@
     e.preventDefault();
     const a = $('newPass').value, b = $('newPass2').value;
     const show = (id, text) => { $('passErr').hidden = true; $('passOk').hidden = true; $(id).hidden = false; $(id).textContent = text; };
-    if (a.length < 6) return show('passErr', 'يجب أن تتكون كلمة المرور من 6 أحرف أو أكثر.');
-    if (a !== b) return show('passErr', 'كلمتا المرور غير متطابقتين.');
+    if (a.length < 6) return show('passErr', T('يجب أن تتكون كلمة المرور من 6 أحرف أو أكثر.'));
+    if (a !== b) return show('passErr', T('كلمتا المرور غير متطابقتين.'));
     $('passSave').disabled = true;
     try {
       const sb = await A.client();
       const { error } = await sb.auth.updateUser({ password: a });
       if (error) throw error;
       $('passForm').reset();
-      show('passOk', 'تم تغيير كلمة المرور ✓ استخدمها في المرة القادمة عند تسجيل الدخول.');
+      show('passOk', T('تم تغيير كلمة المرور ✓ استخدمها في المرة القادمة عند تسجيل الدخول.'));
     } catch (err) {
       show('passErr', A.arError(err));
     } finally {

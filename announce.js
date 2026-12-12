@@ -3,6 +3,8 @@
    فبتبيّن حتى للي مش مسجّلين دخول. الشريط بيوقف لما الزبون يحط إصبعو أو الماوس عليه.
    زر × بيسكّر الإعلانات الحالية عند هالزبون، وما بترجع تبيّن إلا إذا انضاف إعلان جديد. */
 (function () {
+  // الترجمة (i18n.js). بالصفحات يلي ما فيها ترجمة (الإدارة) بيرجع النص متل ما هو
+  const T = window.T || ((s, ...a) => a.reduce((o, v, i) => String(o).split('{' + i + '}').join(v), s));
   const cfg = window.ZIKEH_AUTH || {};
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.fetch) return;
 
@@ -25,7 +27,7 @@
     if (hasLink) {
       const b = document.createElement('b');
       b.className = 'ann-btn';
-      b.textContent = a.link_label || 'التفاصيل';
+      b.textContent = a.link_label || T('التفاصيل');
       el.appendChild(b);
     }
     return el;
@@ -36,7 +38,7 @@
     const top = list.reduce((m, a) => Math.max(m, RANK[a.tone] || 1), 1);
     bar.className = 'ann-bar ann-bar-' + (top === 3 ? 'alert' : top === 2 ? 'offer' : 'info');
     bar.setAttribute('role', 'region');
-    bar.setAttribute('aria-label', 'إعلانات');
+    bar.setAttribute('aria-label', T('إعلانات'));
 
     const view = document.createElement('div');
     view.className = 'ann-view';
@@ -60,7 +62,7 @@
     const x = document.createElement('button');
     x.type = 'button';
     x.className = 'ann-close';
-    x.setAttribute('aria-label', 'إغلاق الإعلانات');
+    x.setAttribute('aria-label', T('إغلاق الإعلانات'));
     x.textContent = '×';
     x.addEventListener('click', () => { remember(list.map(a => a.id)); bar.remove(); });
     bar.appendChild(x);

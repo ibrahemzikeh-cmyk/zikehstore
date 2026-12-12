@@ -2,6 +2,8 @@
    - زر الهيدر (#accountBtn): «تسجيل الدخول» أو «حسابي» (بدون ما يحمّل مكتبة Supabase، حتى تضل الصفحة خفيفة).
    - ZikehAuth.client(): بيحمّل مكتبة Supabase مرة وحدة وبيرجع الـ client. */
 (function () {
+  // الترجمة (i18n.js). بالصفحات يلي ما فيها ترجمة (الإدارة) بيرجع النص متل ما هو
+  const T = window.T || ((s, ...a) => a.reduce((o, v, i) => String(o).split('{' + i + '}').join(v), s));
   const cfg = window.ZIKEH_AUTH || {};
   const enabled = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
   // مكتبة Supabase الرسمية (نسخة 2 ثابتة)
@@ -24,8 +26,8 @@
     if (!enabled) { btn.hidden = true; return; }
     const inside = hasStoredSession();
     btn.href = inside ? 'account.html' : 'login.html';
-    btn.querySelector('span').textContent = inside ? 'حسابي' : 'تسجيل الدخول';
-    btn.title = inside ? 'حسابي' : 'تسجيل الدخول';
+    btn.querySelector('span').textContent = inside ? T('حسابي') : T('تسجيل الدخول');
+    btn.title = inside ? T('حسابي') : T('تسجيل الدخول');
     btn.hidden = false;
   }
 
@@ -50,34 +52,34 @@
   // رسائل Supabase ← عربي
   function arError(err) {
     const m = String((err && (err.message || err.error_description || err)) || '').toLowerCase();
-    if (m.includes('not-configured')) return 'لم تُربط الحسابات بالموقع بعد.';
-    if (m.includes('lib-load') || m.includes('failed to fetch') || m.includes('network')) return 'لا يوجد اتصال بالإنترنت، أو لم يستجب الخادم. حاول مرة أخرى.';
-    if (m.includes('invalid login')) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
-    if (m.includes('email not confirmed')) return 'يجب تأكيد بريدك الإلكتروني أولاً: افتح الرسالة التي وصلتك واضغط على الرابط.';
-    if (m.includes('already registered') || m.includes('already been registered')) return 'يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول، أو استخدم «نسيت كلمة المرور».';
-    if (m.includes('password should be at least') || m.includes('password is too short')) return 'يجب أن تتكون كلمة المرور من 6 أحرف أو أكثر.';
-    if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return 'طلبات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.';
-    if (m.includes('unable to validate email') || m.includes('invalid email') || m.includes('email address') && m.includes('invalid')) return 'البريد الإلكتروني غير صحيح.';
-    if (m.includes('same password') || m.includes('different from the old')) return 'يجب أن تختلف كلمة المرور الجديدة عن القديمة.';
-    if (m.includes('مسموح للأدمن') || m.includes('42501') || m.includes('permission denied')) return 'هذه العملية مسموحة للمشرف فقط.';
-    if (m.includes('jwt') || m.includes('session')) return 'انتهت الجلسة. سجّل الدخول من جديد.';
-    return 'حدث خطأ: ' + String((err && err.message) || err);
+    if (m.includes('not-configured')) return T('لم تُربط الحسابات بالموقع بعد.');
+    if (m.includes('lib-load') || m.includes('failed to fetch') || m.includes('network')) return T('لا يوجد اتصال بالإنترنت، أو لم يستجب الخادم. حاول مرة أخرى.');
+    if (m.includes('invalid login')) return T('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+    if (m.includes('email not confirmed')) return T('يجب تأكيد بريدك الإلكتروني أولاً: افتح الرسالة التي وصلتك واضغط على الرابط.');
+    if (m.includes('already registered') || m.includes('already been registered')) return T('يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول، أو استخدم «نسيت كلمة المرور».');
+    if (m.includes('password should be at least') || m.includes('password is too short')) return T('يجب أن تتكون كلمة المرور من 6 أحرف أو أكثر.');
+    if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return T('طلبات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.');
+    if (m.includes('unable to validate email') || m.includes('invalid email') || m.includes('email address') && m.includes('invalid')) return T('البريد الإلكتروني غير صحيح.');
+    if (m.includes('same password') || m.includes('different from the old')) return T('يجب أن تختلف كلمة المرور الجديدة عن القديمة.');
+    if (m.includes('مسموح للأدمن') || m.includes('42501') || m.includes('permission denied')) return T('هذه العملية مسموحة للمشرف فقط.');
+    if (m.includes('jwt') || m.includes('session')) return T('انتهت الجلسة. سجّل الدخول من جديد.');
+    return T('حدث خطأ: ') + String((err && err.message) || err);
   }
 
   // حالة الاشتراك من تاريخ الانتهاء
   function subStatus(expires) {
-    if (!expires) return { key: 'none', label: 'غير مشترك' };
+    if (!expires) return { key: 'none', label: T('غير مشترك') };
     const end = new Date(expires);
     const days = Math.ceil((end - Date.now()) / 86400000);
-    if (end <= new Date()) return { key: 'expired', label: 'منتهي', end, days };
-    return { key: days <= 7 ? 'soon' : 'active', label: 'سارٍ', end, days };
+    if (end <= new Date()) return { key: 'expired', label: T('منتهي'), end, days };
+    return { key: days <= 7 ? 'soon' : 'active', label: T('سارٍ'), end, days };
   }
 
   // "يوم واحد" / "يومين" / "3 أيام" / "40 يوم"
   function daysText(n) {
-    if (n <= 1) return 'يوم واحد';
-    if (n === 2) return 'يومان';
-    return n + (n <= 10 ? ' أيام' : ' يوماً');
+    if (n <= 1) return T('يوم واحد');
+    if (n === 2) return T('يومان');
+    return n + (n <= 10 ? T(' أيام') : T(' يوماً'));
   }
 
   function fmtDate(d) {
