@@ -970,3 +970,15 @@ td .actions { display: flex; gap: 6px; justify-content: flex-end; }
 .ann-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--muted); font-size: .82rem; }
 .ann-acts { display: flex; gap: 8px; flex-wrap: wrap; }
 @media (max-width: 560px) { .ann-row { grid-template-columns: 1fr; } }
+/* كلمة سر جديدة لزبون (subs.html) */
+.pass-box { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--conf-high-bg); border: 1px dashed var(--conf-high); }
+.pass-box > span { font-size: .85rem; color: var(--muted); }
+.pass-box b { font: 700 1.5rem 'IBM Plex Mono', monospace; letter-spacing: .12em; color: var(--ink); user-select: all; }
+.pass-box a.adm-mini { display: inline-flex; align-items: center; text-decoration: none; }
+/* تغيير كلمة المرور (account.html) */
+.acc-pass { border: 1px solid var(--line); border-radius: 16px; padding: 4px 14px; background: var(--surface); }
+.acc-pass summary { cursor: pointer; padding: 10px 0; font-weight: 600; color: var(--ink); }
+.acc-pass form { display: grid; gap: 10px; padding: 4px 0 14px; }
+.acc-pass input { width: 100%; box-sizing: border-box; height: 48px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-2);
+  color: var(--ink); font: 1rem 'IBM Plex Sans Arabic', sans-serif; padding: 0 12px; direction: ltr; text-align: left; }
+.acc-pass label { display: grid; gap: 5px; font-size: .88rem; font-weight: 600; color: var(--ink); }

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=a0a4a5f2">
+<link rel="stylesheet" href="styles.css?v=14c9a718">
 </head>
 <body class="auth-page">
 <div class="auth-bg" aria-hidden="true"></div>
@@ -187,8 +187,8 @@
   </div>
 </main>
 
-<script src="auth-config.js?v=a0a4a5f2"></script>
-<script src="auth.js?v=a0a4a5f2"></script>
+<script src="auth-config.js?v=14c9a718"></script>
+<script src="auth.js?v=14c9a718"></script>
 <script>
 (function () {
   const A = window.ZikehAuth;
@@ -231,6 +231,9 @@
         '<span class="custom-date adm-date"><input type="date" aria-label="تاريخ انتهاء مخصص">' +
         '<button class="adm-mini" type="button" data-act="date">حفظ التاريخ</button></span>' +
         '<button class="adm-mini danger" type="button" data-act="cancel"' + (st.key === 'none' ? ' disabled' : '') + '>إلغاء الاشتراك</button>' +
+      '</div>' +
+      '<div class="adm-row">' +
+        '<button class="adm-mini" type="button" data-act="pass">🔑 كلمة سر جديدة</button>' +
       '</div>' +
       '<details class="adm-notes"' + (p.admin_notes ? ' open' : '') + '><summary>ملاحظات (تظهر لك فقط)</summary>' +
         '<textarea rows="2" placeholder="مثال: دفع 10$ نقداً">' + esc(p.admin_notes || '') + '</textarea>' +
@@ -291,6 +294,44 @@
       .finally(() => { btn.disabled = false; btn.classList.remove('is-busy'); });
   });
 
+  // ---------------- كلمة سر جديدة لزبون (دالة admin-reset-password بـ Supabase) ----------------
+  async function newPass(el, p, btn, say) {
+    if (!confirm('إنشاء كلمة مرور جديدة للزبون ' + p.customer_no + '؟\nكلمة المرور القديمة لن تعمل بعدها.')) return;
+    btn.disabled = true;
+    const old = el.querySelector('.pass-box');
+    if (old) old.remove();
+    try {
+      const { data, error } = await sb.functions.invoke('admin-reset-password', { body: { user_id: p.id } });
+      if (error) {
+        let m = String(error.message || error);
+        try { const j = await error.context.json(); if (j && j.error) m = j.error; } catch (_) { /* ignore */ }
+        if (/failed to send|not found|404|relay/i.test(m)) m = 'خدمة كلمة المرور غير مركّبة بعد في Supabase (الدالة admin-reset-password).';
+        throw new Error(m);
+      }
+      if (!data || !data.password) throw new Error('لم تصل كلمة المرور.');
+      const pw = data.password;
+      const msg = 'مرحباً، تم تغيير كلمة المرور لحسابك في ZIKEH STORE.\nالبريد: ' + p.email + '\nكلمة المرور الجديدة: ' + pw +
+        '\nادخل من: ' + location.origin + '/login.html\nويمكنك تغييرها من صفحة «حسابي».';
+      const box = document.createElement('div');
+      box.className = 'pass-box';
+      box.innerHTML = '<span>كلمة المرور الجديدة (أرسلها للزبون):</span><b class="ltr"></b>' +
+        '<div class="adm-row"><button class="adm-mini" type="button">نسخ الرسالة</button>' +
+        '<a class="adm-mini" target="_blank" rel="noopener">إرسال عبر واتساب</a></div>';
+      box.querySelector('b').textContent = pw;
+      box.querySelector('a').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+      box.querySelector('button').addEventListener('click', async ev => {
+        try { await navigator.clipboard.writeText(msg); ev.target.textContent = 'تم النسخ ✓'; }
+        catch (_) { prompt('انسخ الرسالة:', msg); }
+      });
+      el.querySelector('.card-msg').after(box);
+      say(true, 'تم تغيير كلمة المرور ✓');
+    } catch (err) {
+      say(false, String(err.message || err));
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   // أزرار كل زبون
   document.addEventListener('click', async e => {
     const btn = e.target.closest('.sub-card [data-act]');
@@ -302,6 +343,7 @@
     const say = (ok, t) => { out.hidden = false; out.textContent = t; out.dataset.ok = ok ? '1' : '0'; };
     let call;
     const act = btn.dataset.act;
+    if (act === 'pass') return newPass(el, p, btn, say);
     if (act === 'm1' || act === 'm3' || act === 'm12') {
       call = sb.rpc('admin_extend', { p_user: id, p_months: { m1: 1, m3: 3, m12: 12 }[act] });
     } else if (act === 'date') {

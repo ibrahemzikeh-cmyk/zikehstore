@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=a0a4a5f2">
+<link rel="stylesheet" href="styles.css?v=14c9a718">
 </head>
 <body class="auth-page">
 <div class="auth-bg" aria-hidden="true"></div>
@@ -71,6 +71,22 @@
 
       <a class="auth-submit acc-enter" href="./"><span>الدخول إلى الموقع</span></a>
 
+      <!-- تغيير كلمة المرور -->
+      <details class="acc-pass">
+        <summary>تغيير كلمة المرور</summary>
+        <form id="passForm" novalidate>
+          <label>كلمة المرور الجديدة
+            <input type="password" id="newPass" autocomplete="new-password" minlength="6" placeholder="6 أحرف أو أكثر">
+          </label>
+          <label>أعد كتابة كلمة المرور
+            <input type="password" id="newPass2" autocomplete="new-password" minlength="6">
+          </label>
+          <p class="auth-msg err" id="passErr" role="alert" hidden></p>
+          <p class="auth-msg ok" id="passOk" role="status" hidden></p>
+          <button class="auth-submit" type="submit" id="passSave"><span>حفظ كلمة المرور</span></button>
+        </form>
+      </details>
+
       <div class="acc-actions">
         <a class="acc-ghost" href="subs.html" id="adminLink" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -85,8 +101,8 @@
   </section>
 </main>
 
-<script src="auth-config.js?v=a0a4a5f2"></script>
-<script src="auth.js?v=a0a4a5f2"></script>
+<script src="auth-config.js?v=14c9a718"></script>
+<script src="auth.js?v=14c9a718"></script>
 <script>
 (function () {
   const A = window.ZikehAuth;
@@ -140,6 +156,26 @@
     try { document.execCommand('copy'); done(); } catch (err) { /* ignore */ }
     ta.remove();
   }
+
+  $('passForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const a = $('newPass').value, b = $('newPass2').value;
+    const show = (id, text) => { $('passErr').hidden = true; $('passOk').hidden = true; $(id).hidden = false; $(id).textContent = text; };
+    if (a.length < 6) return show('passErr', 'يجب أن تتكون كلمة المرور من 6 أحرف أو أكثر.');
+    if (a !== b) return show('passErr', 'كلمتا المرور غير متطابقتين.');
+    $('passSave').disabled = true;
+    try {
+      const sb = await A.client();
+      const { error } = await sb.auth.updateUser({ password: a });
+      if (error) throw error;
+      $('passForm').reset();
+      show('passOk', 'تم تغيير كلمة المرور ✓ استخدمها في المرة القادمة عند تسجيل الدخول.');
+    } catch (err) {
+      show('passErr', A.arError(err));
+    } finally {
+      $('passSave').disabled = false;
+    }
+  });
 
   $('logoutBtn').addEventListener('click', async () => {
     $('logoutBtn').disabled = true;
