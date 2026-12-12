@@ -1,18 +1,74 @@
-/* ZIKEH STORE — إعلانات للزبائن.
+/* ZIKEH STORE — إعلانات للزبائن: شريط متحرك براس الصفحة.
    بيجيب الإعلانات الشغّالة من Supabase (جدول announcements) بطلب خفيف بالمفتاح العام،
-   فبتبيّن حتى للي مش مسجّلين دخول. الإعلانات بتنحط بالعنصر #announce بالصفحة.
-   الزبون بيقدر يسكّر إعلان، وما بيرجع يبيّن عندو (محفوظ بالمتصفح). */
+   فبتبيّن حتى للي مش مسجّلين دخول. الشريط بيوقف لما الزبون يحط إصبعو أو الماوس عليه.
+   زر × بيسكّر الإعلانات الحالية عند هالزبون، وما بترجع تبيّن إلا إذا انضاف إعلان جديد. */
 (function () {
   const cfg = window.ZIKEH_AUTH || {};
-  const box = document.getElementById('announce');
-  if (!box || !cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.fetch) return;
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.fetch) return;
 
   const KEY = 'zk_ann_closed';
+  const RANK = { alert: 3, offer: 2, info: 1 };
   function closed() {
     try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
   }
-  function close(id) {
-    try { localStorage.setItem(KEY, JSON.stringify(closed().concat(id).slice(-50))); } catch (e) { /* ignore */ }
+  function remember(ids) {
+    try { localStorage.setItem(KEY, JSON.stringify(closed().concat(ids).slice(-50))); } catch (e) { /* ignore */ }
+  }
+
+  function item(a) {
+    const tone = RANK[a.tone] ? a.tone : 'info';
+    const hasLink = a.link && /^https?:\/\//i.test(a.link);
+    const el = document.createElement(hasLink ? 'a' : 'span');
+    el.className = 'ann-item-t ann-' + tone;
+    if (hasLink) { el.href = a.link; el.target = '_blank'; el.rel = 'noopener'; }
+    el.textContent = String(a.body).replace(/\s*\n+\s*/g, ' — ');
+    if (hasLink) {
+      const b = document.createElement('b');
+      b.className = 'ann-btn';
+      b.textContent = a.link_label || 'التفاصيل';
+      el.appendChild(b);
+    }
+    return el;
+  }
+
+  function show(list) {
+    const bar = document.createElement('div');
+    const top = list.reduce((m, a) => Math.max(m, RANK[a.tone] || 1), 1);
+    bar.className = 'ann-bar ann-bar-' + (top === 3 ? 'alert' : top === 2 ? 'offer' : 'info');
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'إعلانات');
+
+    const view = document.createElement('div');
+    view.className = 'ann-view';
+    const track = document.createElement('div');
+    track.className = 'ann-track';
+    // نسختين ورا بعض حتى الحركة تضل ماشية بلا ما تنقطع
+    for (let copy = 0; copy < 2; copy++) {
+      const group = document.createElement('div');
+      group.className = 'ann-group';
+      if (copy) group.setAttribute('aria-hidden', 'true');
+      list.forEach(a => {
+        const it = item(a);
+        if (copy && it.tagName === 'A') it.tabIndex = -1;
+        group.appendChild(it);
+      });
+      track.appendChild(group);
+    }
+    view.appendChild(track);
+    bar.appendChild(view);
+
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'ann-close';
+    x.setAttribute('aria-label', 'إغلاق الإعلانات');
+    x.textContent = '×';
+    x.addEventListener('click', () => { remember(list.map(a => a.id)); bar.remove(); });
+    bar.appendChild(x);
+
+    document.body.insertBefore(bar, document.body.firstChild);
+    // السرعة ثابتة مهما كان طول النص (تقريباً 55 بكسل بالثانية)
+    const w = track.firstChild.getBoundingClientRect().width || 600;
+    track.style.animationDuration = Math.max(12, Math.round(w / 55)) + 's';
   }
 
   const url = cfg.supabaseUrl.replace(/\/$/, '') +
@@ -21,36 +77,10 @@
     .then(r => (r.ok ? r.json() : []))
     .then(list => {
       const hide = closed();
-      (Array.isArray(list) ? list : []).filter(a => a && a.body && !hide.includes(a.id)).forEach(a => {
-        const el = document.createElement('div');
-        el.className = 'ann ann-' + (['info', 'offer', 'alert'].includes(a.tone) ? a.tone : 'info');
-        el.setAttribute('role', 'status');
-        const txt = document.createElement('p');
-        txt.textContent = a.body;
-        el.appendChild(txt);
-        if (a.link && /^https?:\/\//i.test(a.link)) {
-          const go = document.createElement('a');
-          go.className = 'ann-link';
-          go.href = a.link;
-          go.target = '_blank';
-          go.rel = 'noopener';
-          go.textContent = a.link_label || 'التفاصيل';
-          el.appendChild(go);
-        }
-        const x = document.createElement('button');
-        x.type = 'button';
-        x.className = 'ann-x';
-        x.setAttribute('aria-label', 'إغلاق الإعلان');
-        x.textContent = '×';
-        x.addEventListener('click', () => {
-          close(a.id);
-          el.remove();
-          if (!box.children.length) box.hidden = true;
-        });
-        el.appendChild(x);
-        box.appendChild(el);
-      });
-      box.hidden = !box.children.length;
+      list = (Array.isArray(list) ? list : []).filter(a => a && a.body && !hide.includes(a.id));
+      if (!list.length) return;
+      if (document.body) show(list);
+      else document.addEventListener('DOMContentLoaded', () => show(list));
     })
-    .catch(() => { /* بلا إنترنت أو الجدول لسا مش معمول: ما منبيّن شي */ });
+    .catch(() => { /* بلا إنترنت أو الجدول مش موجود: ما منبيّن شي */ });
 })();
