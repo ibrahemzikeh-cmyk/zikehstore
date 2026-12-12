@@ -84,7 +84,9 @@
     try { localStorage.setItem('zk_lang', l); } catch (e) { /* ignore */ }
     const u = new URL(location.href);
     u.searchParams.delete('lang');
-    location.replace(u.toString());
+    // location.replace لحالها ما بتعيد التحميل إذا الرابط فيه # (صفحة جهاز)، فمنعيد التحميل صراحة
+    try { history.replaceState(history.state, '', u.toString()); } catch (e) { /* ignore */ }
+    location.reload();
   };
 
   // زر اختيار اللغة: بينحط بأي عنصر عليه data-lang-slot
