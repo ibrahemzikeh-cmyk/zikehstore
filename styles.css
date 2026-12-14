@@ -1017,3 +1017,9 @@ html[dir="rtl"] .lang-pick { padding: 0 10px 0 28px; background-position: 10px 5
 .push-acts button { min-height: 46px; padding: 0 16px; border-radius: 12px; border: 0; cursor: pointer; font: 600 .98rem 'IBM Plex Sans Arabic', sans-serif; }
 .push-yes { flex: 1; background: #0055AA; color: #fff; }
 .push-no { background: #EEF2F8; color: #0B1F3A; }
+/* درج السيم: تنبيهات ومصادر */
+.tray-more { font-size: .88rem; color: var(--muted); }
+.tray-more summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.tray-more ul { margin: 4px 0; padding-inline-start: 20px; }
+.tray-more p { margin: 4px 0; }
+.tray-more a { overflow-wrap: anywhere; }

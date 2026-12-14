@@ -10,7 +10,9 @@
     screen: { label: T('الشاشة'), plural: T('الشاشات') },
     battery: { label: T('البطارية'), plural: T('البطاريات') },
     frame: { label: T('إطار الشاشة'), plural: T('إطارات الشاشة') },
-    glass: { label: T('بلورة الشاشة'), plural: T('بلورات الشاشة') }
+    glass: { label: T('بلورة الشاشة'), plural: T('بلورات الشاشة') },
+    // noVotes: لحتى يتشغّل supabase/votes_simtray.sql (بدونو Supabase بيرفض التصويت على هالنوع)
+    simtray: { label: T('درج السيم'), plural: T('أدراج السيم'), noVotes: true }
   };
 
   // كلمات عربية شائعة يكتبها الزبون ← مقابلها الإنكليزي
