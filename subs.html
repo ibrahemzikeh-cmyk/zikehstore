@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=f7cdcb35">
+<link rel="stylesheet" href="styles.css?v=20b117fb">
 </head>
 <body class="auth-page">
 <div class="auth-bg" aria-hidden="true"></div>
@@ -114,6 +114,33 @@
       <div class="ann-list" id="annList"></div>
     </section>
 
+    <!-- إشعارات للزبائن: بتوصل عالموبايل حتى لو الموقع مسكّر (supabase/push.sql والدالة push) -->
+    <section class="auth-panel adm-panel" aria-labelledby="pushTitle">
+      <header class="adm-panel-head row">
+        <div>
+          <h2 id="pushTitle">إشعارات للزبائن</h2>
+          <p id="pushCount">تصل إلى هاتف كل زبون فعّل الإشعارات، حتى لو كان الموقع مغلقاً.</p>
+        </div>
+        <button class="adm-mini" type="button" id="pushReload">تحديث</button>
+      </header>
+      <form class="ann-form" id="pushForm" novalidate>
+        <label>عنوان الإشعار
+          <input id="pushT" maxlength="80" placeholder="مثلاً: عرض اليوم من ZIKEH STORE" required>
+        </label>
+        <label>نص الإشعار
+          <textarea id="pushB" maxlength="300" placeholder="مثلاً: وصلت شاشات جديدة لأجهزة سامسونج" required></textarea>
+        </label>
+        <label>الرابط عند الضغط <small>(اختياري، وإلا يُفتح الموقع)</small>
+          <input type="url" id="pushU" class="ltr" placeholder="https://wa.me/963935959558">
+        </label>
+        <p class="auth-msg err" id="pushErr" role="alert" hidden></p>
+        <p class="auth-msg ok" id="pushOk" role="status" hidden></p>
+        <button class="adm-mini" type="button" id="pushTest">تجربة على أجهزتي فقط</button>
+        <button class="auth-submit" type="submit" id="pushSend"><span>إرسال لكل الزبائن</span></button>
+      </form>
+      <div class="push-slot acc-push" data-push-slot></div>
+    </section>
+
     <section class="auth-panel adm-panel" aria-labelledby="votesTitle">
       <header class="adm-panel-head row">
         <div>
@@ -187,8 +214,9 @@
   </div>
 </main>
 
-<script src="auth-config.js?v=f7cdcb35"></script>
-<script src="auth.js?v=f7cdcb35"></script>
+<script src="auth-config.js?v=20b117fb"></script>
+<script src="auth.js?v=20b117fb"></script>
+<script src="push.js?v=20b117fb"></script>
 <script>
 (function () {
   const A = window.ZikehAuth;
@@ -568,6 +596,53 @@
     loadAnn().catch(err => annMsg('annErr', A.arError(err)));
   });
 
+  // ---------------- إشعارات للزبائن ----------------
+  let pushInfo = null;
+  function pushMsg(id, text) {
+    ['pushErr', 'pushOk'].forEach(x => { $(x).hidden = true; });
+    if (text) { $(id).hidden = false; $(id).textContent = text; }
+  }
+  async function pushCall(body) {
+    const { data, error } = await sb.functions.invoke('push', { body });
+    if (error) {
+      let m = String(error.message || error);
+      try { const j = await error.context.json(); if (j && j.error) m = j.error; } catch (_) { /* ignore */ }
+      if (/failed to send|not found|404|relay/i.test(m)) m = 'خدمة الإشعارات غير مركّبة بعد في Supabase (الدالة push).';
+      throw new Error(m);
+    }
+    return data;
+  }
+  async function loadPush() {
+    pushInfo = await pushCall({ action: 'status' });
+    $('pushCount').textContent = 'عدد الأجهزة التي فعّلت الإشعارات: ' + pushInfo.count + ' (منها ' + pushInfo.mine + ' لك).';
+  }
+  async function sendPush(me) {
+    const title = $('pushT').value.trim(), body = $('pushB').value.trim(), url = $('pushU').value.trim();
+    if (!title) return pushMsg('pushErr', 'اكتب عنوان الإشعار.');
+    if (!body) return pushMsg('pushErr', 'اكتب نص الإشعار.');
+    if (url && !/^https:\/\//i.test(url)) return pushMsg('pushErr', 'يجب أن يبدأ الرابط بـ https://');
+    pushMsg();
+    $('pushSend').disabled = $('pushTest').disabled = true;
+    try {
+      await loadPush();
+      const n = me ? pushInfo.mine : pushInfo.count;
+      if (!n) throw new Error(me ? 'لم تفعّل الإشعارات على أي جهاز من أجهزتك بعد. فعّلها من الزر في الأسفل.' : 'لم يفعّل أي زبون الإشعارات بعد.');
+      if (!me && !confirm('إرسال هذا الإشعار إلى ' + n + ' جهاز؟ لا يمكن التراجع بعد الإرسال.\n\n' + title + '\n' + body)) return;
+      const r = await pushCall({ action: 'send', title, body, url, me });
+      pushMsg(r.sent ? 'pushOk' : 'pushErr', 'أُرسل إلى ' + r.sent + ' جهاز.' +
+        (r.removed ? ' أُزيل ' + r.removed + ' جهاز ألغى الإشعارات.' : '') + (r.failed ? ' فشل الإرسال إلى ' + r.failed + '.' : ''));
+      if (!me && r.sent) $('pushForm').reset();
+      loadPush().catch(() => { /* العدد بيتحدّث بالمرة الجاية */ });
+    } catch (e) {
+      pushMsg('pushErr', String(e.message || e));
+    } finally {
+      $('pushSend').disabled = $('pushTest').disabled = false;
+    }
+  }
+  $('pushReload').addEventListener('click', () => loadPush().then(() => pushMsg()).catch(e => pushMsg('pushErr', String(e.message || e))));
+  $('pushTest').addEventListener('click', () => sendPush(true));
+  $('pushForm').addEventListener('submit', e => { e.preventDefault(); sendPush(false); });
+
   A.client().then(async client => {
     sb = client;
     const { data: { session } } = await sb.auth.getSession();
@@ -581,6 +656,7 @@
     loadVotes().catch(e => { $('votesErr').hidden = false; $('votesErr').textContent = A.arError(e); });
     loadGuard().catch(e => { $('guardErr').hidden = false; $('guardErr').textContent = A.arError(e); });
     loadAnn().catch(e => annMsg('annErr', A.arError(e)));
+    loadPush().catch(e => pushMsg('pushErr', String(e.message || e)));
     await loadList();
   }).catch(e => gate(A.arError(e)));
 })();

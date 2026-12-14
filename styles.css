@@ -998,3 +998,22 @@ html[dir="rtl"] .lang-pick { padding: 0 10px 0 28px; background-position: 10px 5
 @media (max-width: 420px) {
   html:not([lang="ar"]) .topnav .btn.wa { font-size: 0; gap: 0; padding-inline: 10px; }
 }
+/* إشعارات للزبائن (push.js): بطاقة الطلب والزر الثابت */
+.push-slot:empty { display: none; }
+.push-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .14); color: #fff; font: 600 .92rem 'IBM Plex Sans Arabic', sans-serif; }
+.push-btn:hover { background: rgba(255, 255, 255, .24); }
+.push-btn:disabled { opacity: .6; cursor: default; }
+.push-btn.on { background: #1D7A3E; border-color: #1D7A3E; }
+.acc-push .push-btn { width: 100%; min-height: 48px; border-radius: 14px; border-color: var(--line); background: var(--surface-2); color: var(--ink); }
+.acc-push .push-btn.on { background: #1D7A3E; border-color: #1D7A3E; color: #fff; }
+.push-card { position: fixed; z-index: 60; inset-inline: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 440px; margin-inline: auto;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; padding: 16px; border-radius: 18px; background: #fff; color: #0B1F3A;
+  border: 1px solid #D8DFEA; box-shadow: 0 12px 40px rgba(3, 18, 43, .35); font: 1rem/1.6 'IBM Plex Sans Arabic', sans-serif; }
+.push-ic { font-size: 1.7rem; line-height: 1.2; }
+.push-tx b { font-size: 1.05rem; }
+.push-tx p { margin: 2px 0 0; font-size: .92rem; color: #46536B; }
+.push-acts { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 6px; }
+.push-acts button { min-height: 46px; padding: 0 16px; border-radius: 12px; border: 0; cursor: pointer; font: 600 .98rem 'IBM Plex Sans Arabic', sans-serif; }
+.push-yes { flex: 1; background: #0055AA; color: #fff; }
+.push-no { background: #EEF2F8; color: #0B1F3A; }

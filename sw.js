@@ -23,6 +23,29 @@ function fromNetwork(req, cache) {
   });
 }
 
+// ---------- إشعارات العروض (بتنبعت من صفحة الإدارة عبر دالة Supabase اسمها push) ----------
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { /* رسالة غير مفهومة */ }
+  e.waitUntil(self.registration.showNotification(d.title || 'ZIKEH STORE', {
+    body: d.body || '',
+    icon: 'icons/icon-192.png',
+    dir: 'auto',
+    tag: d.id || undefined,
+    data: { url: d.url || './' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope);
+  if (url.protocol !== 'https:' && url.origin !== location.origin) return;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const open = list.find(c => c.url === url.href);
+    return open ? open.focus() : self.clients.openWindow(url.href);
+  }));
+});
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
