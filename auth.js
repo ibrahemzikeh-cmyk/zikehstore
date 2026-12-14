@@ -58,6 +58,8 @@
     if (m.includes('email not confirmed')) return T('يجب تأكيد بريدك الإلكتروني أولاً: افتح الرسالة التي وصلتك واضغط على الرابط.');
     if (m.includes('already registered') || m.includes('already been registered')) return T('يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول، أو استخدم «نسيت كلمة المرور».');
     if (m.includes('password should be at least') || m.includes('password is too short')) return T('يجب أن تتكون كلمة المرور من 6 أحرف أو أكثر.');
+    // خدمة الإيميل (SMTP) وقفت: غالباً كلمة مرور تطبيق Gmail انلغت لأن كلمة سر الحساب تغيّرت
+    if (m.includes('error sending')) return T('تعذّر إرسال الرسالة إلى بريدك الآن بسبب عطل مؤقت لدينا. راسلنا عبر واتساب وسنساعدك.');
     if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return T('طلبات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.');
     if (m.includes('unable to validate email') || m.includes('invalid email') || m.includes('email address') && m.includes('invalid')) return T('البريد الإلكتروني غير صحيح.');
     if (m.includes('same password') || m.includes('different from the old')) return T('يجب أن تختلف كلمة المرور الجديدة عن القديمة.');
