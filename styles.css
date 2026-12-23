@@ -651,6 +651,18 @@ td .actions { display: flex; gap: 6px; justify-content: flex-end; }
   background: linear-gradient(135deg, #0A6BD6, #0046A0); box-shadow: 0 6px 18px rgba(0, 85, 170, .4); transition: inset-inline-start .3s cubic-bezier(.4, 0, .2, 1); }
 .auth-tabs[data-active="signup"] .auth-tabs-pill { inset-inline-start: 50%; }
 
+/* الاستمرار بجوجل */
+.auth-google { display: grid; gap: 14px; }
+.auth-google[hidden], .google-btn[hidden] { display: none; }
+.google-btn { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; padding: 8px 14px; border-radius: 14px;
+  border: 1.5px solid #747775; background: #fff; color: #1F1F1F; font: 600 1rem 'IBM Plex Sans Arabic', sans-serif; cursor: pointer; transition: box-shadow .2s, background .2s; }
+.google-btn svg { width: 22px; height: 22px; flex: none; }
+.google-btn:hover { background: #F8FAFD; box-shadow: 0 4px 14px rgba(0, 0, 0, .14); }
+.google-btn:focus-visible { outline: 3px solid rgba(10, 107, 214, .45); outline-offset: 2px; }
+.google-btn:disabled { cursor: progress; opacity: .65; }
+.auth-or { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .86rem; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
 /* الخانات */
 .auth-form { display: grid; gap: 14px; }
 .auth-form[hidden] { display: none; }

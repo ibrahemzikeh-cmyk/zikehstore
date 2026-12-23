@@ -95,14 +95,35 @@
     return base.replace(/\/?$/, '/') + (page || '');
   }
 
+  // ---------- الاستمرار بجوجل ----------
+  // الزر بيبين لحالو أول ما ينفتح Google بـ Supabase (Authentication ← Sign In / Providers)
+  const G_NEXT = 'zk_google_next';
+  function googlePending() { try { return sessionStorage.getItem(G_NEXT) || ''; } catch (e) { return ''; } }
+  function clearGoogle() { try { sessionStorage.removeItem(G_NEXT); } catch (e) { /* ignore */ } }
+  function googleReady() {
+    if (!enabled) return Promise.resolve(false);
+    return fetch(cfg.supabaseUrl + '/auth/v1/settings', { headers: { apikey: cfg.supabaseAnonKey } })
+      .then(r => r.json()).then(s => !!(s.external && s.external.google)).catch(() => false);
+  }
+  async function googleSignIn(next) {
+    const sb = await client();
+    try { sessionStorage.setItem(G_NEXT, next); } catch (e) { /* ignore */ }
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google',
+      options: { redirectTo: siteUrl('login.html'), queryParams: { prompt: 'select_account' } } });
+    if (error) { clearGoogle(); throw error; }
+  }
+
   // رابط الإيميل (تأكيد الحساب / كلمة سر جديدة) إذا وصل على صفحة تانية (مثلاً الرئيسية):
   // منوديه عالصفحة الصح ومعو نفس المعلومات يلي بعد الـ #
   function routeAuthLink() {
     const h = location.hash;
     if (!enabled || !/(access_token=|error_description=|error_code=)/.test(h)) return false;
-    const page = location.pathname.split('/').pop() || 'index.html';
+    // Cloudflare بيشيل ‎.html من العنوان (‎/login): منقارن بلاها، وإلا الصفحة بتضل تحوّل لحالها بلا نهاية
+    const page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '');
+    // راجع من جوجل: صفحة الدخول بتكمّل لحالها (بترجّعو على الصفحة يلي كان بدو ياها)
+    if (page === 'login' && googlePending()) return false;
     const target = /error/.test(h) || /type=recovery/.test(h) ? 'login.html' : 'account.html';
-    if (page === target) return false;
+    if (page + '.html' === target) return false;
     location.replace(target + h);
     return true;
   }
@@ -129,7 +150,7 @@
     onHash();
   }
 
-  window.ZikehAuth = { enabled, cfg, client, hasStoredSession, mountHeaderButton, arError, subStatus, fmtDate, daysText, siteUrl, track };
+  window.ZikehAuth = { enabled, cfg, client, hasStoredSession, mountHeaderButton, arError, subStatus, fmtDate, daysText, siteUrl, track, googleReady, googleSignIn, googlePending, clearGoogle };
   if (!routeAuthLink()) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountHeaderButton);
     else mountHeaderButton();
