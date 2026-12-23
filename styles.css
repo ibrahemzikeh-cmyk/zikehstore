@@ -651,6 +651,13 @@ td .actions { display: flex; gap: 6px; justify-content: flex-end; }
   background: linear-gradient(135deg, #0A6BD6, #0046A0); box-shadow: 0 6px 18px rgba(0, 85, 170, .4); transition: inset-inline-start .3s cubic-bezier(.4, 0, .2, 1); }
 .auth-tabs[data-active="signup"] .auth-tabs-pill { inset-inline-start: 50%; }
 
+/* سياسة الخصوصية */
+.legal-shell { width: min(720px, 100%); }
+.legal h2 { margin: 6px 0 -6px; font-size: 1.1rem; }
+.legal ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 8px; line-height: 1.8; }
+.auth-help p { margin: 8px 0 0; }
+.auth-help a.legal-link { color: var(--muted); }
+
 /* الاستمرار بجوجل */
 .auth-google { display: grid; gap: 14px; }
 .auth-google[hidden], .google-btn[hidden] { display: none; }
