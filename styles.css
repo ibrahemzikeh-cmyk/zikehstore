@@ -1067,3 +1067,10 @@ html[dir="rtl"] .lang-pick { padding: 0 10px 0 28px; background-position: 10px 5
   .install-btn .lbl-long { display: none; }
   .install-btn .lbl-short { display: inline; }
 }
+
+/* عدّاد «افحص جهازك» بصفحة الإدارة */
+.st-checks, #ckBody:not([hidden]) { display: grid; gap: 12px; }
+/* زر الفحص بصفحة الدخول (للي ما عندو حساب) */
+.auth-check { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 14px; text-decoration: none; color: var(--ink); background: var(--conf-high-bg); border: 1px solid var(--conf-high); }
+.auth-check svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--conf-high); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.auth-check small { margin-inline-start: auto; padding: 2px 10px; border-radius: 999px; background: var(--conf-high); color: var(--surface); font-weight: 600; font-size: .82rem; white-space: nowrap; }

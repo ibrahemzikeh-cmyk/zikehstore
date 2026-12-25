@@ -1,5 +1,5 @@
 /* «افحص جهازك»: فحص الموبايل من المتصفح، خطوة خطوة، وبالآخر تقرير.
-   كل شي بيضل بموبايل الزبون: الصوت والصورة ما بينحفظوا وما بينبعتوا.
+   كل شي بيضل بموبايل الزبون: الصوت والصورة والنتائج ما بينحفظوا وما بينبعتوا (إلا +1 للعدّاد اليومي).
    النتيجة: ok سليم، bad مشكلة، skip ما انفحص (رفض الإذن أو المتصفح ما بيدعمو) — skip مو عطل. */
 (function () {
   const box = document.getElementById('ck');
@@ -19,6 +19,15 @@
     { id: 'buttons', ar: 'الأزرار', name: T('الأزرار'), run: buttons }
   ];
   const results = {};
+  // عدّاد اليوم لصاحب المحل: «بدأ» و«خلص» بس، بلا اسم جهاز ولا نتائج. مرة وحدة لكل فحص (إعادة فحص واحد ما بتنعدّ)
+  const counted = {};
+  function count(step) {
+    const c = window.ZIKEH_AUTH || {};
+    if (counted[step] || !c.supabaseUrl || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+    counted[step] = true;
+    fetch(c.supabaseUrl + '/rest/v1/rpc/log_check', { method: 'POST', keepalive: true, headers: { apikey: c.supabaseAnonKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ step }) })
+      .catch(() => { /* مش ضروري */ });
+  }
   let device = '', cleanups = [], token = 0;
 
   function el(tag, props, ...kids) {
@@ -64,7 +73,7 @@
       matchMedia('(pointer: coarse)').matches ? null : el('p', { className: 'auth-note warn', textContent: T('افتح هذه الصفحة من الموبايل الذي تريد فحصه، فالفحص يجري على الجهاز المفتوحة عليه.') }),
       el('ul', { className: 'ck-list' }, ...TESTS.map(t => el('li', { textContent: t.name }))),
       el('label', { className: 'ck-in' }, T('ما اسم جهازك؟ (اختياري)'), inp),
-      btn(T('ابدأ الفحص'), 'primary', () => { device = inp.value.trim(); step(0); }),
+      btn(T('ابدأ الفحص'), 'primary', () => { device = inp.value.trim(); count('started'); step(0); }),
       el('p', { className: 'auth-note', textContent: T('سيطلب المتصفح إذن الكاميرا والميكروفون. الصوت والصورة يبقيان على جهازك، ولا نحفظهما ولا نرسلهما.') }));
   }
 
@@ -414,6 +423,7 @@
     token++;
     const by = r => TESTS.filter(t => results[t.id] && results[t.id].r === r);
     const bad = by('bad'), ok = by('ok'), skip = by('skip');
+    if (skip.length <= TESTS.length / 2) count('done');   // يلي تخطّى أغلب الفحوصات ما فحص جهازو
     const label = { ok: T('سليم'), bad: T('مشكلة'), skip: T('لم يُفحص') }, mark = { ok: '✅ ', bad: '❌ ', skip: '➖ ' };
     const date = new Date().toLocaleDateString('en-GB');
     const lines = () => [T('تقرير فحص الجهاز') + ' · ZIKEH STORE', (device ? device + ' · ' : '') + date, '']
@@ -459,7 +469,7 @@
           location.href = './';
         }) : null,
         share, btn(T('اطبع التقرير أو احفظه PDF'), '', () => window.print()),
-        btn(T('فحص جهاز آخر'), 'ghost', () => { device = ''; TESTS.forEach(t => delete results[t.id]); intro(); })),
+        btn(T('فحص جهاز آخر'), 'ghost', () => { device = ''; TESTS.forEach(t => delete results[t.id]); delete counted.started; delete counted.done; intro(); })),
       el('p', { className: 'ck-step', textContent: T('هذا فحص أولي يعتمد على إجاباتك. لا يكشف صحة البطارية ولا أعطال البورد والآيسيات ولا إن كانت القطع أصلية، ولا يغني عن فحص الفنّي.') }));
   }
 
