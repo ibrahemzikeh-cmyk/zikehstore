@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=2ca43a3b">
+<link rel="stylesheet" href="styles.css?v=c70ac365">
 </head>
 <body class="auth-page">
 <div class="auth-bg" aria-hidden="true"></div>
@@ -230,15 +230,15 @@
   </div>
 </main>
 
-<script src="auth-config.js?v=2ca43a3b"></script>
-<script src="auth.js?v=2ca43a3b"></script>
-<script src="push.js?v=2ca43a3b"></script>
+<script src="auth-config.js?v=c70ac365"></script>
+<script src="auth.js?v=c70ac365"></script>
+<script src="push.js?v=c70ac365"></script>
 <script>
 (function () {
   const A = window.ZikehAuth;
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const COLS = 'id, customer_no, email, created_at, sub_expires_at, admin_notes';
+  const COLS = 'id, customer_no, email, created_at, sub_expires_at';
   let sb = null;
   let listFilter = 'all';
   let listRows = [];
@@ -296,11 +296,23 @@
       : '<p class="adm-empty">' + (listFilter === 'soon' ? 'لا توجد اشتراكات قاربت على الانتهاء 👌' : 'لا يوجد مشتركون حتى الآن.') + '</p>';
   }
 
+  // ملاحظات صاحب المحل ما بتنقرا من جدول الزبائن (الزبون كان بيقدر يشوف ملاحظتو): بدالة للأدمن بس
+  async function withNotes(rows) {
+    const ids = rows.map(r => r.id);
+    if (!ids.length) return rows;
+    let { data, error } = await sb.rpc('admin_notes', { p_ids: ids });
+    if (error) ({ data, error } = await sb.from('profiles').select('id, admin_notes').in('id', ids));   // قبل تشغيل pages.sql الجديد
+    if (error) throw error;
+    const m = new Map((data || []).map(x => [x.id, x.admin_notes]));
+    rows.forEach(r => { r.admin_notes = m.get(r.id) || null; });
+    return rows;
+  }
+
   async function loadList() {
     const { data, error } = await sb.from('profiles').select(COLS)
       .gt('sub_expires_at', new Date().toISOString()).order('sub_expires_at', { ascending: true }).limit(1000);
     if (error) throw error;
-    listRows = data;
+    listRows = await withNotes(data);
     drawList();
   }
 
@@ -326,6 +338,7 @@
       : query.ilike('email', '%' + clean + '%');
     const { data, error } = await query.order('created_at', { ascending: false }).limit(50);
     if (error) throw error;
+    await withNotes(data);
     $('findResults').innerHTML = data.length ? data.map(card).join('') : '<p class="adm-empty">لم نجد زبوناً بهذا الرقم أو البريد الإلكتروني.</p>';
   }
 
@@ -406,6 +419,7 @@
       const { data, error } = await call;
       if (error) throw error;
       const fresh = Array.isArray(data) ? data[0] : data;
+      await withNotes([fresh]);
       // نفس الزبون ممكن يكون بنتيجة البحث وبالقائمة: منحدّث التنين
       document.querySelectorAll('.sub-card[data-id="' + id + '"]').forEach(c => { c.outerHTML = card(fresh); });
       await loadList();

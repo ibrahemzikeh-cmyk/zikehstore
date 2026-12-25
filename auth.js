@@ -8,6 +8,7 @@
   const enabled = !!(cfg.supabaseUrl && cfg.supabaseAnonKey);
   // مكتبة Supabase الرسمية (نسخة 2 ثابتة)
   const LIB = cfg.libUrl || 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+  const LIB_SRI = 'sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug';
 
   // الجلسة محفوظة بالمتصفح بمفتاح sb-<مشروع>-auth-token
   function hasStoredSession() {
@@ -42,6 +43,7 @@
       if (window.supabase && window.supabase.createClient) return make();
       const s = document.createElement('script');
       s.src = LIB;
+      if (!cfg.libUrl) { s.integrity = LIB_SRI; s.crossOrigin = 'anonymous'; }   // إذا حدا غيّر المكتبة بالمصدر، المتصفح بيرفضها
       s.onload = make;
       s.onerror = () => { clientPromise = null; reject(new Error('lib-load')); };
       document.head.appendChild(s);
