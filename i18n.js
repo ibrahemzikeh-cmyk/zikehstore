@@ -1,4 +1,4 @@
-/* ZIKEH STORE — لغات الموقع (عربي، English، Türkçe، Kurdî).
+/* ZIKEH STORE — لغات الموقع (عربي، English، Türkçe، Kurdî، हिन्दी).
    - اللغة محفوظة بالمتصفح (zk_lang). العربي هو الأصل وما بيحتاج ملف.
    - الترجمات بملفات lang/<لغة>.js (بتنعمل من i18n/strings.json بـ tools/i18n.py)، والملف بينحمّل هون قبل باقي الصفحة.
    - T('نص عربي') بيرجّع الترجمة (أو النص نفسه إذا ما في ترجمة). T('... {0} ...', x) للجمل يلي فيها قيم.
@@ -10,7 +10,8 @@
     ar: { name: 'العربية', dir: 'rtl' },
     en: { name: 'English', dir: 'ltr' },
     tr: { name: 'Türkçe', dir: 'ltr' },
-    ku: { name: 'Kurdî', dir: 'ltr' }
+    ku: { name: 'Kurdî', dir: 'ltr' },
+    hi: { name: 'हिन्दी', dir: 'ltr' }
   };
   let lang = 'ar';
   try { lang = localStorage.getItem('zk_lang') || 'ar'; } catch (e) { /* ignore */ }
@@ -66,8 +67,8 @@
 
   // العدد مع الكلمة: عربي بالتمييز الصحيح، والباقي بصيغة المفرد والجمع
   const WORDS = {
-    'جهاز': { en: ['device', 'devices'], tr: ['cihaz', 'cihaz'], ku: ['cîhaz', 'cîhaz'] },
-    'شريحة': { en: ['chip', 'chips'], tr: ['çip', 'çip'], ku: ['çîp', 'çîp'] }
+    'جهاز': { en: ['device', 'devices'], tr: ['cihaz', 'cihaz'], ku: ['cîhaz', 'cîhaz'], hi: ['डिवाइस', 'डिवाइस'] },
+    'شريحة': { en: ['chip', 'chips'], tr: ['çip', 'çip'], ku: ['çîp', 'çîp'], hi: ['चिप', 'चिप'] }
   };
   T.count = function (n, w) {
     if (lang === 'ar') {
