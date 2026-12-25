@@ -3,6 +3,7 @@
    النتيجة: ok سليم، bad مشكلة، skip ما انفحص (رفض الإذن أو المتصفح ما بيدعمو) — skip مو عطل. */
 (function () {
   const box = document.getElementById('ck');
+  const LINK = 'https://zikehstore.pages.dev/check';
   const WA = 'https://wa.me/963935959558?text=';
   // ar: الاسم بالعربي دايماً، لرسالة الواتساب يلي بتوصل للمحل. parts: إلو قطع بالموقع
   const TESTS = [
@@ -30,23 +31,32 @@
   function clean() { const c = cleanups; cleanups = []; c.forEach(f => { try { f(); } catch (e) { /* ignore */ } }); }
   function show(...kids) { box.replaceChildren(...kids.filter(k => k)); box.focus({ preventScroll: true }); window.scrollTo(0, 0); }
 
-  // ملء الشاشة (أندرويد): حتى ينفحص أعلى الشاشة وأسفلها كمان. آيفون ما بيدعمو، فمنكمّل بلاه
-  let covering = false;
+  // ملء الشاشة طول الاختبار (أندرويد واللابتوب). آيفون ما بيدعمو، فمنكمّل بلاه
+  let covering = false, testing = false;
+  async function goFull() {
+    if (document.fullscreenElement || !document.documentElement.requestFullscreen) return;
+    try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await new Promise(r => setTimeout(r, 350)); } catch (e) { /* ignore */ }
+  }
+  function setTesting(on) {
+    testing = on;
+    document.body.classList.toggle('ck-on', on);
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => { /* ignore */ });
+  }
+  // إذن الكاميرا ممكن يطلّع من ملء الشاشة: أول كبسة بعدها بترجّعو (بعد شغل الزر نفسه)
+  box.addEventListener('click', () => { if (testing) goFull(); });
+  // covering: لوح اللمس أو الألوان مغطّي الشاشة
   async function cover() {
     covering = true;
     try { history.pushState({ ck: 1 }, ''); } catch (e) { /* ignore */ }
-    try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await new Promise(r => setTimeout(r, 350)); } catch (e) { /* ignore */ }
+    await goFull();
   }
-  function uncover() {
-    if (!covering) return;
-    covering = false;
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => { /* ignore */ });
-  }
+  function uncover() { covering = false; }
   // السحب من طرف الشاشة وقت الفحص = «رجوع» بأندرويد: ما منخليه يطلّع الزبون من الصفحة
   window.addEventListener('popstate', () => { if (covering) history.pushState({ ck: 1 }, ''); });
 
   function intro() {
     clean();
+    setTesting(false);
     const inp = el('input', { type: 'text', value: device, maxLength: 60, autocomplete: 'off', placeholder: T('مثال: Galaxy A12') });
     show(
       el('header', { className: 'auth-panel-head' }, el('h1', { textContent: T('افحص جهازك') }),
@@ -62,6 +72,7 @@
   function step(i, only) {
     clean();
     if (i >= TESTS.length) return report();
+    setTesting(true);
     const t = TESTS[i], my = ++token;
     const body = el('div', { className: 'ck-acts' });
     const finish = (r, note) => {
@@ -334,9 +345,72 @@
     s.ask(T('هل تستجيب كلها من أول ضغطة؟'), T('نعم'), T('لا'), T('زر لا يستجيب جيداً'));
   }
 
+  // ---------- صورة التقرير (للمشاركة) ----------
+  async function reportImage(d) {
+    const W = 1080, P = 48, IN = P + 48, ROW = 92, rtl = T.dir === 'rtl';
+    const iso = s => '\u2068' + s + '\u2069';   // حتى الاسم الإنكليزي والتاريخ ما ينقلبوا جوّا العربي
+    const F = (w, s) => w + ' ' + s + 'px "Readex Pro", "IBM Plex Sans Arabic", sans-serif';
+    const foot = T('هذا فحص أولي يعتمد على إجاباتك. لا يكشف صحة البطارية ولا أعطال البورد والآيسيات ولا إن كانت القطع أصلية، ولا يغني عن فحص الفنّي.');
+    const all = TESTS.map(t => t.name + results[t.id].note).join('') + foot + device + 'ZIKEH STORE 0123456789';
+    const img = new Image();
+    img.src = 'icons/icon-192.png';
+    await Promise.race([Promise.all([img.decode().catch(() => { /* ignore */ })].concat([500, 600, 700].map(w => document.fonts.load(F(w, 30), all).catch(() => { /* ignore */ })))),
+      new Promise(r => setTimeout(r, 4000))]);
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = W;
+    const wrap = (s, max) => { const out = []; let l = ''; s.split(' ').forEach(w => { const n = l ? l + ' ' + w : w; if (l && x.measureText(n).width > max) { out.push(l); l = w; } else l = n; }); out.push(l); return out; };
+    x.font = F(500, 26);
+    const footL = wrap(foot, W - IN * 2), top = 210, rowsY = top + 400, cardH = 400 + TESTS.length * ROW + 40 + footL.length * 42 + 30;
+    c.height = top + cardH + 190;
+    const g = x.createLinearGradient(0, 0, 0, c.height);
+    g.addColorStop(0, '#0A4A9A'); g.addColorStop(.4, '#062A57'); g.addColorStop(1, '#041B3A');
+    x.fillStyle = g; x.fillRect(0, 0, W, c.height);
+    const text = (s, px, y, font, color, align, max) => { x.direction = rtl ? 'rtl' : 'ltr'; x.font = font; x.fillStyle = color; x.textAlign = align || 'center'; x.fillText(s, px, y, max); };
+    const box2 = (px, y, w, h, rad, color) => { x.fillStyle = color; x.beginPath(); if (x.roundRect) x.roundRect(px, y, w, h, rad); else x.rect(px, y, w, h); x.fill(); };
+    // الماركة: الحروف لاتينية، فمنرسمها من الشمال لليمين دايماً
+    x.direction = 'ltr'; x.font = F(700, 62); x.textAlign = 'left';
+    const w1 = x.measureText('ZIKEH ').width, w2 = x.measureText('STORE').width, bx = (W - w1 - w2 - 140) / 2;
+    x.fillStyle = '#FF4B5C'; x.fillText('ZIKEH ', bx, 128);
+    x.fillStyle = '#fff'; x.fillText('STORE', bx + w1, 128);
+    const lx = bx + w1 + w2 + 82;
+    x.beginPath(); x.arc(lx, 106, 58, 0, 7); x.fill();
+    if (img.naturalWidth) { x.save(); x.beginPath(); x.arc(lx, 106, 52, 0, 7); x.clip(); x.drawImage(img, lx - 52, 54, 104, 104); x.restore(); }
+    box2(P, top, W - P * 2, cardH, 40, '#fff');
+    text(T('تقرير فحص الجهاز'), W / 2, top + 92, F(700, 54), '#0B1F3A');
+    text((device ? iso(device) + ' · ' : '') + iso(d.date), W / 2, top + 150, F(500, 34), '#56627A', 'center', W - IN * 2);
+    const sw = (W - IN * 2 - 40) / 3;
+    [['ok', d.ok, '#1D7A3E'], ['bad', d.bad, '#B3261E'], ['skip', d.skip, '#0B1F3A']].forEach(([k, a, col], i) => {
+      const n = rtl ? 2 - i : i, sx = IN + n * (sw + 20);
+      box2(sx, top + 190, sw, 160, 24, '#EEF2F8');
+      text(String(a.length), sx + sw / 2, top + 270, F(700, 64), col);
+      text(d.label[k], sx + sw / 2, top + 322, F(500, 30), '#0B1F3A', 'center', sw - 20);
+    });
+    const col = { ok: '#1D7A3E', bad: '#B3261E', skip: '#56627A' }, L = rtl ? W - IN : IN, R = rtl ? IN : W - IN, dir = rtl ? -1 : 1;
+    TESTS.forEach((t, i) => {
+      const r = results[t.id], y = rowsY + i * ROW, m = y + ROW / 2, ix = L + dir * 24;
+      x.fillStyle = col[r.r]; x.beginPath(); x.arc(ix, m, 22, 0, 7); x.fill();
+      x.strokeStyle = '#fff'; x.lineWidth = 5; x.lineCap = x.lineJoin = 'round'; x.beginPath();
+      if (r.r === 'ok') { x.moveTo(ix - 9, m + 1); x.lineTo(ix - 2, m + 8); x.lineTo(ix + 10, m - 7); }
+      else if (r.r === 'bad') { x.moveTo(ix - 8, m - 8); x.lineTo(ix + 8, m + 8); x.moveTo(ix + 8, m - 8); x.lineTo(ix - 8, m + 8); }
+      else { x.moveTo(ix - 9, m); x.lineTo(ix + 9, m); }
+      x.stroke();
+      text(t.name, L + dir * 64, r.note ? m - 4 : m + 11, F(600, 33), '#0B1F3A', 'start', 560);
+      if (r.note) text(r.note, L + dir * 64, m + 32, F(500, 25), '#56627A', 'start', 600);
+      text(d.label[r.r], R, m + 11, F(600, 32), col[r.r], 'end', 260);
+      x.fillStyle = '#D8DFEA'; x.fillRect(IN, y + ROW - 1, W - IN * 2, 2);
+    });
+    footL.forEach((l, i) => text(l, L, rowsY + TESTS.length * ROW + 58 + i * 42, F(500, 26), '#56627A', 'start'));
+    const by = top + cardH + 44;
+    box2(W / 2 - 360, by, 720, 92, 46, '#FFC83D');
+    x.direction = 'ltr'; x.font = F(700, 40); x.fillStyle = '#041B3A'; x.textAlign = 'center';
+    x.fillText(LINK.replace('https://', ''), W / 2, by + 60);
+    return new Promise(res => c.toBlob(res, 'image/png'));
+  }
+
   // ---------- التقرير ----------
   function report() {
     clean();
+    setTesting(false);
     token++;
     const by = r => TESTS.filter(t => results[t.id] && results[t.id].r === r);
     const bad = by('bad'), ok = by('ok'), skip = by('skip');
@@ -344,16 +418,30 @@
     const date = new Date().toLocaleDateString('en-GB');
     const lines = () => [T('تقرير فحص الجهاز') + ' · ZIKEH STORE', (device ? device + ' · ' : '') + date, '']
       .concat(TESTS.map(t => mark[results[t.id].r] + t.name + ': ' + label[results[t.id].r] + (results[t.id].note ? ' (' + results[t.id].note + ')' : '')))
-      .concat(['', location.origin + location.pathname]).join('\n');
+      .concat(['', LINK]).join('\n');
     const waText = 'مرحباً، فحصت جهازي من الموقع.\n' + (device ? 'الجهاز: ' + device + '\n' : '') + 'المشاكل: ' + bad.map(t => t.ar).join('، ');
 
+    // الصورة بتنرسم من هلق: المشاركة لازم تصير فوراً مع الكبسة، وإلا المتصفح بيرفضها
+    let file = null;
+    const shareText = T('تقرير فحص الجهاز') + (device ? ' · ' + device : '') + '\n' + T('افحص جهازك مجاناً') + ': ' + LINK;
     const share = btn(T('شارك التقرير'), '', async () => {
       try {
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) return await navigator.share({ files: [file], text: shareText });
+        if (file) {   // متصفح بلا مشاركة صور: منحفظ الصورة
+          const url = URL.createObjectURL(file);
+          el('a', { href: url, download: file.name }).click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          share.textContent = T('حُفظت صورة التقرير ✓');
+          return;
+        }
         if (navigator.share) return await navigator.share({ text: lines() });
         await navigator.clipboard.writeText(lines());
         share.textContent = T('نُسخ التقرير ✓');
       } catch (e) { /* الزبون سكّر نافذة المشاركة */ }
     });
+    share.disabled = true;
+    reportImage({ bad, ok, skip, label, date }).then(b => { file = b && new File([b], 'zikeh-report.png', { type: 'image/png' }); }).catch(() => { /* منشارك نص */ })
+      .then(() => { share.disabled = false; });
     show(
       el('header', { className: 'auth-panel-head' }, el('h1', { textContent: T('تقرير فحص الجهاز') }),
         el('p', {}, device ? el('bdi', { textContent: device }) : null, device ? ' · ' : null, el('span', { className: 'ltr', textContent: date }))),
