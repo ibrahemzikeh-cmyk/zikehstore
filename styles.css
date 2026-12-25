@@ -1074,3 +1074,16 @@ html[dir="rtl"] .lang-pick { padding: 0 10px 0 28px; background-position: 10px 5
 .auth-check { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 14px; text-decoration: none; color: var(--ink); background: var(--conf-high-bg); border: 1px solid var(--conf-high); }
 .auth-check svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--conf-high); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .auth-check small { margin-inline-start: auto; padding: 2px 10px; border-radius: 999px; background: var(--conf-high); color: var(--surface); font-weight: 600; font-size: .82rem; white-space: nowrap; }
+
+/* شاشة الحساب المحظور */
+.zk-blocked body > :not(.blk) { display: none !important; }
+.blk { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
+.blk-card { width: 100%; max-width: 420px; display: grid; justify-items: center; gap: 14px; padding: 32px 22px; text-align: center; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+.blk-ic { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: #C81E2B; }
+.blk-ic svg { width: 40px; height: 40px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; }
+.blk h1 { margin: 0; font-size: 1.4rem; line-height: 1.5; }
+.blk p { margin: 0; line-height: 1.8; }
+.blk small { font-size: 1rem; font-weight: 600; color: var(--muted); }
+.blk small:empty { display: none; }
+.blk-wa { width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 14px; background: #1D7A3E; color: #fff; font-weight: 700; text-decoration: none; }
+.blk-out { border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; padding: 8px 14px; }

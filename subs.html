@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=a85bdc77">
+<link rel="stylesheet" href="styles.css?v=dc907ad3">
 </head>
 <body class="auth-page">
 <div class="auth-bg" aria-hidden="true"></div>
@@ -182,7 +182,7 @@
       <header class="adm-panel-head row">
         <div>
           <h2 id="guardTitle">حماية البيانات</h2>
-          <p>أكثر الحسابات فتحاً لصفحات التوافق. الحساب الذي يفتح صفحات كثيرة جداً قد يحاول نسخ البيانات.</p>
+          <p>أكثر الحسابات فتحاً لصفحات التوافق. الحساب الذي يفتح صفحات كثيرة جداً قد يحاول نسخ البيانات. المحظورون يظهرون أولاً.</p>
         </div>
         <button class="adm-mini" type="button" id="guardReload">تحديث</button>
       </header>
@@ -230,9 +230,9 @@
   </div>
 </main>
 
-<script src="auth-config.js?v=a85bdc77"></script>
-<script src="auth.js?v=a85bdc77"></script>
-<script src="push.js?v=a85bdc77"></script>
+<script src="auth-config.js?v=dc907ad3"></script>
+<script src="auth.js?v=dc907ad3"></script>
+<script src="push.js?v=dc907ad3"></script>
 <script>
 (function () {
   const A = window.ZikehAuth;
@@ -532,17 +532,18 @@
     }
     const n = x => Number(x || 0).toLocaleString('en');
     const lim = g.limits || {};
-    $('guardInfo').textContent = 'صفحات التوافق على السيرفر: ' + n(g.pages) + ' · الحد لكل حساب: ' + n(lim.per_day) + ' صفحة جديدة يومياً و' + n(lim.per_minute) + ' في الدقيقة.';
+    $('guardInfo').textContent = 'صفحات التوافق على السيرفر: ' + n(g.pages) + ' · الحد لكل حساب: ' + n(lim.per_day) + ' صفحة جديدة يومياً و' + n(lim.per_minute) + ' في الدقيقة.' +
+      (g.per_week ? ' من يفتح أكثر من ' + n(g.per_week) + ' صفحة خلال 7 أيام يُحظر تلقائياً.' : ' الحظر التلقائي غير مفعّل بعد: شغّل ملف supabase/pages.sql من جديد في Supabase (SQL Editor).');
     const list = g.viewers || [];
     $('guardList').innerHTML = list.length ? list.map(v => {
-      const near = lim.per_day && v.today >= lim.per_day * 0.8;
+      const near = lim.per_day && (v.today >= lim.per_day * 0.8 || (g.per_week && v.week >= g.per_week * 0.8));
       return '<li><div class="vt-pair"><small class="ltr">' + esc(v.customer_no || '') + '</small>' +
         '<span class="ltr">' + esc(v.email || '') + '</span>' +
-        (v.blocked ? '<em class="vt-tag bad">موقوف</em>' : near ? '<em class="vt-tag bad">قريب من الحد</em>' : '') + '</div>' +
+        (v.blocked ? '<em class="vt-tag bad">' + (v.blocked_by === 'auto' ? 'محظور تلقائياً' : 'محظور') + (v.blocked_at ? ' ' + esc(A.fmtDate(v.blocked_at)) : '') + '</em>' : near ? '<em class="vt-tag bad">قريب من الحد</em>' : '') + '</div>' +
         '<span class="vt-n"><b class="' + (near ? 'no' : 'yes') + '" title="صفحات جديدة اليوم">اليوم ' + n(v.today) + '</b>' +
         '<b class="yes" title="آخر 7 أيام">أسبوع ' + n(v.week) + '</b>' +
         '<button class="adm-mini' + (v.blocked ? '' : ' danger') + '" type="button" data-block="' + esc(v.id) + '" data-to="' + (!v.blocked) + '">' +
-        (v.blocked ? 'إعادة التفعيل' : 'إيقاف') + '</button></span></li>';
+        (v.blocked ? 'إعادة التفعيل' : 'حظر') + '</button></span></li>';
     }).join('') : '<li class="st-none">لا توجد بيانات بعد. ستظهر عندما يفتح الزبائن صفحات التوافق.</li>';
     $('guardBody').hidden = false;
   }
@@ -551,7 +552,7 @@
     const b = e.target.closest('[data-block]');
     if (!b) return;
     const to = b.dataset.to === 'true';
-    if (to && !confirm('هل أنت متأكد من إيقاف هذا الحساب؟ لن يستطيع فتح صفحات التوافق حتى تعيد تفعيله.')) return;
+    if (to && !confirm('هل أنت متأكد من حظر هذا الحساب؟ لن يستطيع استخدام الموقع حتى تعيد تفعيله، وستظهر له رسالة الحظر.')) return;
     b.disabled = true;
     const { error } = await sb.rpc('admin_set_blocked', { p_user: b.dataset.block, p_blocked: to });
     if (error) { b.disabled = false; $('guardErr').hidden = false; $('guardErr').textContent = A.arError(error); return; }

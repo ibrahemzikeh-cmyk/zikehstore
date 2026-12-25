@@ -150,10 +150,67 @@
     onHash();
   }
 
-  window.ZikehAuth = { enabled, cfg, client, hasStoredSession, mountHeaderButton, arError, subStatus, fmtDate, daysText, siteUrl, track, googleReady, googleSignIn, googlePending, clearGoogle };
+  // ---------- حساب محظور (فتح صفحات فوق الحد الأسبوعي، أو من صفحة الإدارة) ----------
+  // القفل الحقيقي بـ Supabase (get_page)؛ هون الشاشة يلي بيشوفها الزبون. العلامة المحفوظة بتبيّنها فوراً بالزيارة الجاية
+  const BLK = 'zk_blocked';
+  const blockedFlag = () => { try { return localStorage.getItem(BLK); } catch (e) { return null; } };
+  function dropBlocked() {
+    try { localStorage.removeItem(BLK); } catch (e) { /* ignore */ }
+    const el = document.getElementById('zkBlocked');
+    if (el) { el.remove(); document.documentElement.classList.remove('zk-blocked'); }
+  }
+  function showBlocked(no) {
+    try {
+      localStorage.setItem(BLK, no || blockedFlag() || '-');
+      Object.keys(localStorage).filter(k => k.startsWith('zk_pg_')).forEach(k => localStorage.removeItem(k));   // الصفحات المحفوظة
+    } catch (e) { /* ignore */ }
+    no = no || blockedFlag();
+    if (no === '-') no = '';
+    let el = document.getElementById('zkBlocked');
+    if (!el) {
+      el = document.createElement('main');
+      el.id = 'zkBlocked';
+      el.className = 'blk';
+      el.innerHTML = '<section class="blk-card" role="alert"><span class="blk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span>' +
+        '<h1></h1><p></p><small class="ltr"></small><a class="blk-wa" target="_blank" rel="noopener"></a><button type="button" class="blk-out"></button></section>';
+      el.querySelector('h1').textContent = T('تم حظرك بسبب سرقة المعلومات');
+      el.querySelector('p').textContent = T('لإعادة تفعيل حسابك، تواصل معنا عبر واتساب.');
+      el.querySelector('a').textContent = T('تواصل عبر واتساب لإعادة التفعيل');
+      el.querySelector('button').textContent = T('تسجيل الخروج');
+      el.querySelector('button').addEventListener('click', async () => {
+        try { const sb = await client(); await sb.auth.signOut(); } catch (e) { /* حتى بلا نت منطلع */ }
+        try { Object.keys(localStorage).filter(k => /^sb-.*-auth-token$/.test(k)).forEach(k => localStorage.removeItem(k)); localStorage.removeItem(BLK); } catch (e) { /* ignore */ }
+        location.replace('login.html');
+      });
+      document.body.appendChild(el);
+      document.documentElement.classList.add('zk-blocked');
+    }
+    el.querySelector('small').textContent = no || '';
+    // رسالة إلنا: بتضل عربي
+    el.querySelector('a').href = 'https://wa.me/' + String(cfg.whatsapp || '').replace(/\D/g, '') + '?text=' +
+      encodeURIComponent('مرحباً ZIKEH STORE، تم حظر حسابي وأريد إعادة تفعيله.' + (no ? '\nرقم الزبون: ' + no : ''));
+  }
+  async function checkBlocked() {
+    const page = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '');
+    if (!enabled || !/^(index|account)$/.test(page)) return;
+    if (!hasStoredSession()) return dropBlocked();
+    if (blockedFlag()) showBlocked();
+    try {
+      const sb = await client();
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      const { data: p } = await sb.from('profiles').select('blocked, customer_no').eq('id', session.user.id).maybeSingle();
+      if (!p) return;
+      if (p.blocked) showBlocked(p.customer_no);
+      else if (blockedFlag()) { dropBlocked(); location.reload(); }   // تفعّل من جديد
+    } catch (e) { /* بلا نت: منضل على آخر حالة معروفة */ }
+  }
+
+  window.ZikehAuth = { showBlocked, enabled, cfg, client, hasStoredSession, mountHeaderButton, arError, subStatus, fmtDate, daysText, siteUrl, track, googleReady, googleSignIn, googlePending, clearGoogle };
   if (!routeAuthLink()) {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountHeaderButton);
-    else mountHeaderButton();
+    const start = () => { mountHeaderButton(); checkBlocked(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
     if (document.readyState === 'complete') autoTrack();
     else window.addEventListener('load', autoTrack);
   }
