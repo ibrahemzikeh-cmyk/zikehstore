@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <script>/* الرابط القديم (github.io) بيحوّل لحالو عالرابط الجديد */if(location.hostname==='ibrahemzikeh-cmyk.github.io')location.replace('https://zikehstore.pages.dev'+location.pathname.replace(/^\/zikehstore/,'')+location.search+location.hash);</script>
-<script src="i18n.js?v=036b3acc"></script>
+<script src="i18n.js?v=ff1e3f3c"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="auth-config.js?v=036b3acc"></script>
-<script src="auth-gate.js?v=036b3acc"></script>
+<script src="auth-config.js?v=ff1e3f3c"></script>
+<script src="auth-gate.js?v=ff1e3f3c"></script>
 <title>ZIKEH STORE توافقيات</title>
 <meta name="description" content="ZIKEH STORE: اعرف القطع المتوافقة مع جهازك من لصاقات شاشة وكفرات وشاشات وبطاريات وآيسيات وأدراج السيم.">
 <meta name="theme-color" content="#0055AA">
@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Readex+Pro:wght@500;600&family=IBM+Plex+Mono&display=swap">
-<link rel="stylesheet" href="styles.css?v=036b3acc">
+<link rel="stylesheet" href="styles.css?v=ff1e3f3c">
 </head>
 <body>
 <header class="topbar is-sticky">
@@ -72,6 +72,11 @@
       <ul id="suggest" class="suggest" role="listbox" hidden></ul>
     </div>
     <div class="quick" id="quick"><span>الأكثر بحثاً:</span></div>
+    <!-- مخفي لحتى صاحب المحل يجرّب الصفحة على موبايل حقيقي: شيل hidden ليبين -->
+    <a class="btn ghost-light check-link" href="check.html" hidden>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9 12l2.2 2.2L15.2 10"/></svg>
+      <span>افحص جهازك مجاناً</span>
+    </a>
     <dl class="stats" id="stats"></dl>
   </div>
 </section>
@@ -153,13 +158,13 @@
 
 
 <!-- البيانات مقسمة: data/index.js فيه الأجهزة، وملف كل ماركة بينحمّل وقت الحاجة (tools/build_site.py) -->
-<script src="data/index.js?v=036b3acc"></script>
-<script src="core.js?v=036b3acc"></script>
-<script src="votes.js?v=036b3acc"></script>
-<script src="auth.js?v=036b3acc"></script>
-<script src="push.js?v=036b3acc"></script>
-<script src="announce.js?v=036b3acc"></script>
-<script src="pages.js?v=036b3acc"></script>
+<script src="data/index.js?v=ff1e3f3c"></script>
+<script src="core.js?v=ff1e3f3c"></script>
+<script src="votes.js?v=ff1e3f3c"></script>
+<script src="auth.js?v=ff1e3f3c"></script>
+<script src="push.js?v=ff1e3f3c"></script>
+<script src="announce.js?v=ff1e3f3c"></script>
+<script src="pages.js?v=ff1e3f3c"></script>
 <script>
 (function () {
   const P = window.PhoneFit;
@@ -1061,6 +1066,15 @@
   });
 
   route();
+  // جاي من تقرير «افحص جهازك»: منكتب اسم جهازو بالبحث. منمسحو بس إذا داخل، لأن بوابة الدخول بتحوّلو وبيرجع
+  try {
+    const fromCheck = sessionStorage.getItem('zk_q');
+    if (fromCheck && !location.hash && window.ZikehAuth && ZikehAuth.hasStoredSession()) {
+      sessionStorage.removeItem('zk_q');
+      $q.value = fromCheck;
+      renderSuggest();
+    }
+  } catch (e) { /* ignore */ }
 })();
 </script>
 </body>

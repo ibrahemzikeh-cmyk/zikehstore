@@ -1042,3 +1042,6 @@ html[dir="rtl"] .lang-pick { padding: 0 10px 0 28px; background-position: 10px 5
 .tray-more ul { margin: 4px 0; padding-inline-start: 20px; }
 .tray-more p { margin: 4px 0; }
 .tray-more a { overflow-wrap: anywhere; }
+
+/* زر «افحص جهازك» بالرئيسية */
+.check-link { justify-self: start; min-height: 44px; text-decoration: none; font-weight: 600; }

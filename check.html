@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script>/* الرابط القديم (github.io) بيحوّل لحالو عالرابط الجديد */if(location.hostname==='ibrahemzikeh-cmyk.github.io')location.replace('https://zikehstore.pages.dev'+location.pathname.replace(/^\/zikehstore/,'')+location.search+location.hash);</script>
+<script src="i18n.js?v=ff1e3f3c"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>افحص جهازك — ZIKEH STORE</title>
+<meta name="description" content="افحص شاشة موبايلك واللمس والسماعة والميكروفون والكاميرات مجاناً من المتصفح، واحصل على تقرير بالنتيجة.">
+<meta name="theme-color" content="#062A57">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="logo.jpg" type="image/jpeg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="styles.css?v=ff1e3f3c">
+<script src="check.js?v=036b3acc" defer></script>
+<style>
+.ck { width: min(560px, 100%); }
+.ck h2 { font-size: 1.3rem; }
+.ck p { margin: 0; }
+.ck-list { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.ck-list li { padding: 5px 12px; border-radius: 999px; background: var(--surface-2); font-size: .92rem; }
+.ck-in { display: grid; gap: 6px; font-weight: 600; }
+.ck-in input { width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--ground); font-weight: 400; }
+.ck-bar { height: 6px; border-radius: 9px; background: var(--surface-2); overflow: hidden; }
+.ck-bar i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.ck-step { color: var(--muted); font-size: .9rem; }
+.ck .btn { min-height: 48px; text-decoration: none; }
+.ck-acts { display: grid; gap: 10px; }
+.ck-ans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ck .btn.yes { background: var(--conf-high-bg); color: var(--conf-high); border-color: var(--conf-high); font-weight: 600; }
+.ck .btn.no, .ck-pop .btn.no { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); font-weight: 600; }
+.ck video { width: 100%; max-height: 46vh; border-radius: 14px; background: #000; object-fit: contain; }
+.ck audio { width: 100%; }
+.ck-meter { height: 16px; border-radius: 9px; background: var(--surface-2); overflow: hidden; direction: ltr; }
+.ck-meter i { display: block; height: 100%; width: 0; background: var(--ok); }
+.ck-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.ck-sum div { padding: 10px 4px; border-radius: 12px; background: var(--surface-2); font-size: .88rem; }
+.ck-sum b { display: block; font: 700 1.6rem/1.2 var(--font-display); }
+.ck-sum .ok b { color: var(--ok); } .ck-sum .bad b { color: var(--danger); }
+.ck-rows { margin: 0; padding: 0; list-style: none; }
+.ck-rows li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.ck-rows span { flex: 1; min-width: 0; }
+.ck-rows small { display: block; color: var(--muted); }
+.ck-rows b { font-size: .92rem; white-space: nowrap; }
+.ck-rows .ok b { color: var(--ok); } .ck-rows .bad b { color: var(--danger); } .ck-rows .skip b { color: var(--muted); }
+.ck .btn.again { min-height: 40px; padding: 4px 10px; font-size: .85rem; }
+.ck-full { position: fixed; inset: 0; z-index: 99; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ck-pop { position: fixed; z-index: 100; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(320px, 86vw); padding: 18px; border-radius: 16px; background: var(--surface); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); display: grid; gap: 10px; text-align: center; }
+@media print { .auth-page { background: #fff; } .auth-bg, .lang-float, .ck .btn, .auth-help { display: none !important; } .auth-panel { box-shadow: none; } }
+</style>
+</head>
+<body class="auth-page">
+<div class="auth-bg" aria-hidden="true"></div>
+<!-- صفحة عامة (بلا تسجيل دخول). كل الفحص بيصير بموبايل الزبون، وما بينبعت شي لأي مكان. -->
+<div class="lang-float" data-lang-slot></div>
+<main class="acc-shell ck">
+  <a class="acc-top" href="./" aria-label="ZIKEH STORE — الصفحة الرئيسية">
+    <span class="auth-logo-ring sm"><img src="icons/icon-192.png" alt="" width="48" height="48"></span>
+    <span class="auth-wordmark sm ltr"><span class="z-red">ZIKEH</span> STORE</span>
+  </a>
+  <section class="auth-panel" id="ck" tabindex="-1" style="outline:0"></section>
+</main>
+</body>
+</html>
