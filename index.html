@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <script>/* الرابط القديم (github.io) بيحوّل لحالو عالرابط الجديد */if(location.hostname==='ibrahemzikeh-cmyk.github.io')location.replace('https://zikehstore.pages.dev'+location.pathname.replace(/^\/zikehstore/,'')+location.search+location.hash);</script>
-<script src="i18n.js?v=b35eddc9"></script>
+<script src="i18n.js?v=e135e634"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="auth-config.js?v=b35eddc9"></script>
-<script src="auth-gate.js?v=b35eddc9"></script>
+<script src="auth-config.js?v=e135e634"></script>
+<script src="auth-gate.js?v=e135e634"></script>
 <title>ZIKEH STORE توافقيات</title>
 <meta name="description" content="ZIKEH STORE: اعرف القطع المتوافقة مع جهازك من لصاقات شاشة وكفرات وشاشات وبطاريات وآيسيات وأدراج السيم.">
 <meta name="theme-color" content="#0055AA">
@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Readex+Pro:wght@500;600&family=IBM+Plex+Mono&display=swap">
-<link rel="stylesheet" href="styles.css?v=b35eddc9">
+<link rel="stylesheet" href="styles.css?v=e135e634">
 </head>
 <body>
 <header class="topbar is-sticky">
@@ -157,13 +157,13 @@
 
 
 <!-- البيانات مقسمة: data/index.js فيه الأجهزة، وملف كل ماركة بينحمّل وقت الحاجة (tools/build_site.py) -->
-<script src="data/index.js?v=b35eddc9"></script>
-<script src="core.js?v=b35eddc9"></script>
-<script src="votes.js?v=b35eddc9"></script>
-<script src="auth.js?v=b35eddc9"></script>
-<script src="push.js?v=b35eddc9"></script>
-<script src="announce.js?v=b35eddc9"></script>
-<script src="pages.js?v=b35eddc9"></script>
+<script src="data/index.js?v=e135e634"></script>
+<script src="core.js?v=e135e634"></script>
+<script src="votes.js?v=e135e634"></script>
+<script src="auth.js?v=e135e634"></script>
+<script src="push.js?v=e135e634"></script>
+<script src="announce.js?v=e135e634"></script>
+<script src="pages.js?v=e135e634"></script>
 <script>
 (function () {
   const P = window.PhoneFit;
@@ -363,7 +363,7 @@
     const d = index.byId.get(currentId);
     if (!d) { $result.hidden = true; return; }
     const rules = P.voteRules(data);
-    const codes = (d.codes || []).length ? ('<div class="codes">' + T('يُعرف أيضاً: ') + '<span class="ltr mono">') + d.codes.map(esc).join(' · ') + '</span></div>' : '';
+    const codes = (d.codes || []).length ? ('<div class="codes">' + T('يُعرف أيضاً: ') + '<span class="ltr mono">') + d.codes.map(c => '<span class="code">' + esc(c) + '</span>').join(' · ') + '</span></div>' : '';
     const parts = Object.keys(P.TYPES).map(type => {
       const t = P.TYPES[type];
       const c = P.compatible(data, index, d.id, type, { votes: voteCounts });
@@ -427,7 +427,7 @@
     }).join('');
     const icHtml = deviceChips(d) + deviceICs(d);
     const icCount = (index.icsByDevice.get(d.id) || []).length + (index.chipsByDevice.get(d.id) || []).length;
-    const conns = (data.connectors || []).filter(c => c.devices.includes(d.id));
+    const conns = mergeConns((data.connectors || []).filter(c => c.devices.includes(d.id)));
     const tabs = [['parts', T('القطع'), ''], ['ics', T('الآيسيات'), icCount || ''], ['conns', T('الكونكترات'), conns.length || '']];
     $result.innerHTML =
       '<div class="device-head"><div><div class="eyebrow">' + esc(d.brand) + '</div><h2 class="ltr">' + esc(d.name) + '</h2>' + codes + cpuLine(d) + '</div>' +
@@ -502,7 +502,7 @@
       ('<h3>' + T('الآيسيات في هذا الجهاز') + '</h3><span class="count">') + (list.length || '—') + '</span></div>' +
       (list.length ? ('<p class="lead">' + T('اضغط على رقم الآيسي لترى الأجهزة الأخرى التي تحتوي عليه:') + '</p><div class="ic-rows">') + rows + '</div>'
         : ('<p class="none">' + T('لا توجد آيسيات مسجّلة لهذا الجهاز بعد.') + '</p>')) +
-      (mates.length ? ('<div class="chipset-block"><p class="lead">' + T('أجهزة بالمعالج نفسه ') + '<span class="ltr mono">') + esc(d.chipset) + '</span> (' + mates.length + '):</p>' +
+      (mates.length ? ('<div class="chipset-block"><p class="lead">' + T('أجهزة بالمعالج نفسه ') + '<span class="ltr mono">') + esc(d.chipset) + '</span> · ' + countWord(mates.length, 'جهاز') + ':</p>' +
         chipList(mates, 'medium') + '<p class="warn-try">' + CHIPSET_WARN + '</p></div>' : '') +
       '</article>';
   }
@@ -603,6 +603,18 @@
       .map(s => (T.lang === 'ar' ? CONN_AR[s.toLowerCase()] : '') || s).join(T.lang === 'ar' ? '، ' : ', ');
   }
 
+  // نفس القطعة من أكتر من متجر أو جودة (نفس النوع والأطراف والمنفذ والأجهزة): سطر واحد بدل تكرارها
+  function mergeConns(list) {
+    const m = new Map();
+    list.forEach(c => {
+      const k = [c.kind, c.pins, String(c.port || '').toLowerCase(), c.devices.slice().sort().join()].join('|');
+      const x = connDetail(c), have = m.get(k);
+      if (!have) m.set(k, Object.assign({}, c, { details: x ? [x] : [] }));
+      else if (x && !have.details.includes(x)) have.details.push(x);
+    });
+    return [...m.values()];
+  }
+
   // تبويب «كونكترات» بصفحة الجهاز: مقسم حسب النوع، وجنب السوكيت عدد البنات ونوع المنفذ
   function deviceConnectors(d, conns) {
     if (!conns.length) return ('<p class="none">' + T('لا توجد كونكترات مسجّلة لهذا الجهاز بعد.') + '</p>');
@@ -615,7 +627,7 @@
           const others = c.devices.filter(x => x !== d.id).map(x => index.byId.get(x)).filter(Boolean)
             .sort((a, b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name, 'en', { numeric: true }));
           const specs = [c.pins ? c.pins + ' pin' : '', c.port || ''].filter(Boolean);
-          const detail = connDetail(c);
+          const detail = c.details.join(' / ');
           return '<div class="conn-item">' +
             (specs.length ? '<span class="conn-specs ltr">' + specs.map(s => '<span class="spec">' + esc(s) + '</span>').join('') + '</span>' : '') +
             (others.length ? chipList(others, c.confidence || 'high')
@@ -961,18 +973,21 @@
   }
 
   // قوائم التصفح الطويلة: أول 60 وزر «اعرض الكل»
-  function cappedChips(chips, label) {
+  function cappedChips(chips, label, all) {
     const LIMIT = window.innerWidth < 600 ? 24 : 60;
     if (chips.length <= LIMIT) return chips.join('');
     return chips.slice(0, LIMIT).join('') +
-      '<span class="more-chips" hidden>' + chips.slice(LIMIT).join('') + '</span>' +
+      '<span class="more-chips" hidden' + (all ? ' data-all' : '') + '>' + (all || chips.slice(LIMIT)).join('') + '</span>' +
       '<button type="button" class="btn small show-more browse-more">' + T('عرض كل {0} ({1})', esc(label), chips.length) + '</button>';
   }
   $models.addEventListener('click', e => {
     const more = e.target.closest('.show-more');
     if (!more) return;
     const hidden = $models.querySelector('.more-chips');
-    if (hidden) { hidden.hidden = false; hidden.style.display = 'contents'; }
+    if (hidden) {
+      if (hidden.hasAttribute('data-all')) while (hidden.previousSibling) hidden.previousSibling.remove();
+      hidden.hidden = false; hidden.style.display = 'contents';
+    }
     more.remove();
   });
   if (icKinds.length) {
@@ -1001,9 +1016,14 @@
     $tabs.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.brand === brand)));
     if (!brandChips.has(brand)) {
       const list = data.devices.filter(d => d.brand === brand).sort((a, b) => byName(a.name, b.name));
-      brandChips.set(brand, list.map(d => '<a class="chip ltr" href="#' + esc(d.id) + '">' + esc(d.name) + '</a>'));
+      const chip = d => '<a class="chip ltr" href="#' + esc(d.id) + '">' + esc(d.name) + '</a>';
+      // أول شي الأجهزة الأكثر قطعاً مسجّلة، وعند «عرض كل» القائمة كاملة بالترتيب
+      const hot = ((data.hot || {})[brand] || []).map(id => index.byId.get(id)).filter(Boolean);
+      const seen = new Set(hot.map(d => d.id));
+      brandChips.set(brand, { all: list.map(chip), first: hot.concat(list.filter(d => !seen.has(d.id))).map(chip) });
     }
-    $models.innerHTML = cappedChips(brandChips.get(brand), T('أجهزة {0}', brand));
+    const bc = brandChips.get(brand);
+    $models.innerHTML = cappedChips(bc.first, T('أجهزة {0}', brand), bc.all);
     if (focus) { const t = $tabs.querySelector('[aria-selected="true"]'); if (t) t.focus(); }
   }
   if (brands.length) selectBrand(brands.includes('Samsung') ? 'Samsung' : brands[0], false);
@@ -1014,6 +1034,9 @@
   document.getElementById('quick').insertAdjacentHTML('beforeend',
     popular.map(id => '<a class="chip ltr" href="#' + id + '">' + esc(index.byId.get(id).name) + '</a>').join(''));
   if (!popular.length) document.getElementById('quick').hidden = true;
+
+  // شاشة صغيرة: مثال أقصر حتى ما ينقطع
+  if (window.innerWidth < 600) document.getElementById('q').placeholder = T('مثال: A12 أو BN46');
 
   if (data.updated) document.getElementById('updated').textContent = T('آخر تحديث: ') + data.updated;
 

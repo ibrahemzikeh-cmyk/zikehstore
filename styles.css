@@ -1098,3 +1098,11 @@ html[dir="rtl"] .lang-pick { padding: 0 10px 0 28px; background-position: 10px 5
 .auth-terms.bad { border-color: var(--danger); }
 .auth-check { flex-wrap: wrap; row-gap: 6px; }
 .auth-check b { flex: 1 1 110px; }
+
+/* موبايل: الأرقام بشبكة موزونة بالنص */
+@media (max-width: 599px) {
+  .search-box input { font-size: 1rem; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; text-align: center; }
+  .stats > div:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+}
+.code { white-space: nowrap; }
