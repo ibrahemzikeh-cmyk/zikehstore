@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* الرابط القديم (github.io) بيحوّل لحالو عالرابط الجديد */if(location.hostname==='ibrahemzikeh-cmyk.github.io')location.replace('https://zikehstore.pages.dev'+location.pathname.replace(/^\/zikehstore/,'')+location.search+location.hash);</script>
-<script src="i18n.js?v=dc907ad3"></script>
+<script src="i18n.js?v=2ca43a3b"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تسجيل الدخول — ZIKEH STORE</title>
 <meta name="robots" content="noindex">
@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Readex+Pro:wght@500;600;700&family=IBM+Plex+Mono&display=swap">
-<link rel="stylesheet" href="styles.css?v=dc907ad3">
+<link rel="stylesheet" href="styles.css?v=2ca43a3b">
 </head>
 <body class="auth-page">
 <div class="auth-bg" aria-hidden="true"></div>
@@ -61,6 +61,12 @@
       <span class="auth-tabs-pill" aria-hidden="true"></span>
       <button type="button" role="tab" data-mode="login" aria-selected="true">تسجيل الدخول</button>
       <button type="button" role="tab" data-mode="signup" aria-selected="false">حساب جديد</button>
+    </div>
+
+    <!-- الموافقة على الشروط: قبل الدخول والحساب الجديد وجوجل -->
+    <div class="auth-terms" id="termsBox">
+      <label><input type="checkbox" id="termsOk"><span data-i18n-html>أوافق على <a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a></span></label>
+      <p id="termsErr" role="alert" hidden>يجب أن توافق على شروط الاستخدام أولاً.</p>
     </div>
 
     <!-- الاستمرار بجوجل: مخفي لحتى ينفتح Google بـ Supabase -->
@@ -162,15 +168,15 @@
 
     <footer class="auth-help">
       تحتاج إلى مساعدة؟ <a href="https://wa.me/963935959558" target="_blank" rel="noopener">راسلنا عبر واتساب</a>
-      <p><a class="legal-link" href="privacy.html">سياسة الخصوصية</a></p>
+      <p><a class="legal-link" href="terms.html">شروط الاستخدام</a> · <a class="legal-link" href="privacy.html">سياسة الخصوصية</a></p>
     </footer>
   </section>
 </main>
 
-<script src="auth-config.js?v=dc907ad3"></script>
-<script src="auth.js?v=dc907ad3"></script>
-<script src="push.js?v=dc907ad3"></script>
-<script src="announce.js?v=dc907ad3"></script>
+<script src="auth-config.js?v=2ca43a3b"></script>
+<script src="auth.js?v=2ca43a3b"></script>
+<script src="push.js?v=2ca43a3b"></script>
+<script src="announce.js?v=2ca43a3b"></script>
 <script>
 (function () {
   const A = window.ZikehAuth;
@@ -186,6 +192,26 @@
   const safeNext = /^[a-z0-9_-]+\.html$/i.test(next) ? next : 'account.html';
   const googleBox = document.getElementById('googleBox');
   let googleOn = false;
+  // الموافقة على الشروط: بتنحفظ على الجهاز (حتى ما يعيدها كل مرة) ومع الحساب بـ Supabase (user_metadata)
+  const TERMS = '2026-12-25';   // غيّرو إذا تغيّرت الشروط: الكل بيوافق من جديد
+  const termsBox = document.getElementById('termsBox'), termsOk = document.getElementById('termsOk'), termsErr = document.getElementById('termsErr');
+  const termsSaved = () => { try { return localStorage.getItem('zk_terms') === TERMS; } catch (e) { return false; } };
+  termsOk.checked = termsSaved();
+  function setTerms(on) { try { if (on) localStorage.setItem('zk_terms', TERMS); else localStorage.removeItem('zk_terms'); } catch (e) { /* ignore */ } }
+  termsOk.addEventListener('change', () => { termsErr.hidden = true; termsBox.classList.remove('bad'); setTerms(termsOk.checked); });
+  function agreed() {
+    if (termsOk.checked) { setTerms(true); return true; }
+    msg(false, ''); termsErr.hidden = false; termsBox.classList.add('bad');
+    termsBox.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    termsOk.focus({ preventScroll: true });
+    return false;
+  }
+  const termsMeta = () => ({ terms_version: TERMS, terms_at: new Date().toISOString() });
+  // بعد الدخول (إيميل أو جوجل): منسجّل الموافقة مع الحساب. إذا ما زبطت بـ 3 ثواني منكمّل
+  async function recordTerms(sb, user) {
+    if (!user || !termsSaved() || (user.user_metadata || {}).terms_version === TERMS) return;
+    try { await Promise.race([sb.auth.updateUser({ data: termsMeta() }), new Promise(r => setTimeout(r, 3000))]); } catch (e) { /* مش ضروري */ }
+  }
   // عنوان البطاقة حسب الخطوة
   const HEAD = {
     login: [T('مرحباً بعودتك'), T('سجّل الدخول لمتابعة استخدام الموقع')],
@@ -209,6 +235,7 @@
     forms.forEach(f => { f.hidden = f.dataset.mode !== mode; });
     tabs.hidden = !(mode === 'login' || mode === 'signup');
     googleBox.hidden = !googleOn || tabs.hidden;
+    termsBox.hidden = tabs.hidden;
     tabs.dataset.active = mode;
     tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === mode)));
     document.getElementById('authTitle').textContent = HEAD[mode][0];
@@ -253,6 +280,7 @@
   });
   document.getElementById('googleBtn').addEventListener('click', async e => {
     const btn = e.currentTarget;
+    if (!agreed()) return;
     btn.disabled = true; msg(false, '');
     try { await A.googleSignIn(safeNext); } catch (err) { btn.disabled = false; msg(false, A.arError(err)); }
   });
@@ -284,7 +312,7 @@
     });
     const { data } = await sb.auth.getSession();
     // فايت أصلاً (ومش جاي من رابط كلمة المرور) ← على «حسابي»
-    if (data.session && !recovering) go(safeNext);
+    if (data.session && !recovering) { await recordTerms(sb, data.session.user); go(safeNext); }
   }).catch(e => msg(false, A.arError(e)));
 
   document.getElementById('loginForm').addEventListener('submit', e => {
@@ -292,10 +320,12 @@
     const email = val('loginEmail'), password = document.getElementById('loginPass').value;
     if (!emailOk(email)) return msg(false, T('اكتب بريداً إلكترونياً صحيحاً.'));
     if (!password) return msg(false, T('اكتب كلمة المرور.'));
+    if (!agreed()) return;
     busy(e.target, async () => {
       const sb = await A.client();
-      const { error } = await sb.auth.signInWithPassword({ email, password });
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      await recordTerms(sb, data.user);
       go(safeNext);
     });
   });
@@ -306,9 +336,10 @@
     if (!emailOk(email)) return msg(false, T('اكتب بريداً إلكترونياً صحيحاً.'));
     if (p1.length < 6) return msg(false, T('يجب أن تتكون كلمة المرور من 6 أحرف أو أكثر.'));
     if (p1 !== p2) return msg(false, T('كلمتا المرور غير متطابقتين.'));
+    if (!agreed()) return;
     busy(e.target, async () => {
       const sb = await A.client();
-      const { data, error } = await sb.auth.signUp({ email, password: p1, options: { emailRedirectTo: A.siteUrl('account.html') } });
+      const { data, error } = await sb.auth.signUp({ email, password: p1, options: { emailRedirectTo: A.siteUrl('account.html'), data: termsMeta() } });
       if (error) throw error;
       if (data.session) return location.replace('account.html');
       // Supabase بيرجّع مستخدم بلا هويات إذا الإيميل مسجّل من قبل (حماية من كشف الإيميلات)

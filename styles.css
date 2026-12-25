@@ -1087,3 +1087,14 @@ html[dir="rtl"] .lang-pick { padding: 0 10px 0 28px; background-position: 10px 5
 .blk small:empty { display: none; }
 .blk-wa { width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 14px; background: #1D7A3E; color: #fff; font-weight: 700; text-decoration: none; }
 .blk-out { border: 0; background: none; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer; padding: 8px 14px; }
+
+/* الموافقة على شروط الاستخدام بصفحة الدخول */
+.auth-terms { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); }
+.auth-terms[hidden] { display: none; }
+.auth-terms label { display: flex; align-items: flex-start; gap: 10px; font-size: .92rem; line-height: 1.7; cursor: pointer; }
+.auth-terms input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: #0055AA; }
+.auth-terms a { color: inherit; font-weight: 600; text-decoration: underline; }
+.auth-terms p { margin: 0; color: var(--danger); font-weight: 600; font-size: .88rem; }
+.auth-terms.bad { border-color: var(--danger); }
+.auth-check { flex-wrap: wrap; row-gap: 6px; }
+.auth-check b { flex: 1 1 110px; }
