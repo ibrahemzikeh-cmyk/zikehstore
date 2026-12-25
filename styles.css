@@ -1045,3 +1045,25 @@ html[dir="rtl"] .lang-pick { padding: 0 10px 0 28px; background-position: 10px 5
 
 /* زر «افحص جهازك» بالرئيسية */
 .check-link { justify-self: start; min-height: 44px; text-decoration: none; font-weight: 600; }
+
+/* الشريط الفوقاني عالموبايل: واتساب أيقونة بلا كلمة (الاسم بـ aria-label)، حتى ما تطلع الصفحة أعرض من الشاشة */
+@media (max-width: 560px) {
+  .topbar-in { gap: 8px; }
+  .topnav .btn.wa span { display: none; }
+  .topnav .btn.small { padding-inline: 8px; }
+}
+@media (max-width: 440px) {
+  .topbar-in .logo { width: 40px; height: 40px; }
+  .topbar-in .brandmark { gap: 6px; }
+  .topbar-in .brand-text b { font-size: 1rem; }
+  .topnav .install-btn { font-size: .78rem; gap: 4px; }
+}
+@media (max-width: 400px) {   /* زر التثبيت أيقونة، والكلمة بتضل لقارئ الشاشة */
+  .install-btn .lbl-short { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+@media (max-width: 340px) { .topbar-in .brand-text { display: none; } }
+@media (max-width: 820px) {   /* تابلت صغير */
+  .topnav > a:not(.btn), .brand-text > span { display: none; }
+  .install-btn .lbl-long { display: none; }
+  .install-btn .lbl-short { display: inline; }
+}
